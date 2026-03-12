@@ -1,247 +1,71 @@
-import React, { useState, useEffect } from 'react';
-import { 
-  LayoutDashboard, 
-  Zap, 
-  FolderOpen, 
-  Calendar, 
-  Brain, 
-  Settings, 
-  User, 
-  CreditCard,
-  ChevronLeft,
-  ChevronRight,
-  Mail,
-  Inbox,
-  Archive,
-  Send,
-  FileEdit,
-  Filter,
-  Folder,
-  Sliders,
-  Link2,
-  Receipt,
-  Gift,
-  Activity,
-  Crown,
-  Sparkles,
-  AlertOctagon,  // For Spam
-  Trash2          // For Trash
+import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
+import AIEmailComposer from './AIEmailComposer';
+import {
+  LayoutDashboard, Zap, FolderOpen, Calendar, Brain, Settings,
+  User, ChevronLeft, ChevronRight, Mail, Inbox, Archive, Send,
+  FileEdit, Filter, Sliders, Link2, Gift, Activity, Crown,
+  Sparkles, AlertOctagon, Trash2, ChevronDown
 } from 'lucide-react';
 
-const Sidebar = ({ currentView = 'inbox', setCurrentView, onOpenLabels, onOpenFollowUps, badges = {} }) => {
+const Sidebar = ({ currentView = 'inbox', setCurrentView, onOpenLabels, onOpenFollowUps, badges = {}, onMobileClose }) => {
   const [isCollapsed, setIsCollapsed] = useState(false);
-// 🔥 Trial progress logic
-const totalTrialDays = 7;
-const currentDay = 1; // pwede mo palitan later
-const progressPercent = Math.min(
-  (currentDay / totalTrialDays) * 100,
-  100
-);
+  const [showAIComposer, setShowAIComposer] = useState(false);
+  const [expandedSections, setExpandedSections] = useState({ EMAIL: true, 'AI TOOLS': true, ORGANIZE: true, SETTINGS: false, ACCOUNT: false });
 
- 
-const gradients = [
-  'from-indigo-900 via-violet-900 to-purple-950',
-  'from-slate-900 via-indigo-900 to-purple-900',
-  'from-purple-900 via-fuchsia-900 to-indigo-900'
-];
-
-const [gradientIndex, setGradientIndex] = useState(0);
-useEffect(() => {
-  const interval = setInterval(() => {
-    setGradientIndex((prev) => (prev + 1) % gradients.length);
-  }, 8000); // slow = premium feel
-
-  return () => clearInterval(interval);
-}, []);
-
+  const toggleSection = (title) => {
+    setExpandedSections(prev => ({ ...prev, [title]: !prev[title] }));
+  };
 
   const menuSections = [
     {
-  title: '📧 EMAIL',
-  items: [
-    { 
-      id: 'dashboard', 
-      label: 'Dashboard', 
-      icon: LayoutDashboard, 
-      highlight: true,
-      iconColor: 'text-indigo-300'  // ✅ ADD
-    },
-    { 
-      id: 'inbox', 
-      label: 'Inbox', 
-      icon: Inbox, 
-      badge: badges.unread || 0,
-      iconColor: 'text-blue-300'  // ✅ ADD
-    },
-    { 
-      id: 'archive', 
-      label: 'Archive', 
-      icon: Archive,
-      iconColor: 'text-purple-300'  // ✅ ADD
-    },
-    { 
-      id: 'sent', 
-      label: 'Sent', 
-      icon: Send,
-      iconColor: 'text-green-300'  // ✅ ADD
-    },
-    { 
-      id: 'drafts', 
-      label: 'Drafts', 
-      icon: FileEdit,
-      badge: badges.drafts || 0,
-      iconColor: 'text-yellow-300'  // ✅ ADD
-    },
-    { 
-      id: 'spam', 
-      label: 'Spam', 
-      icon: AlertOctagon,
-      badge: badges.spam || 0,
-      warning: true,
-      iconColor: 'text-orange-400'  // ✅ ADD
-    },
-    { 
-      id: 'trash', 
-      label: 'Trash', 
-      icon: Trash2,
-      badge: badges.trash || 0,
-      danger: true,
-      iconColor: 'text-red-400'  // ✅ ADD
-    }
-  ]
-},
-    {
-      
-  title: '🤖 AI TOOLS',
-  items: [
-    { 
-      id: 'suggestions', 
-      label: 'Suggestions', 
-      icon: Zap,
-      badge: badges.suggestions || 0,
-      locked: badges.canUseCleanup === false,
-      new: true         // ✅ ADD THIS
-    },
-    { 
-      id: 'insights', 
-      label: 'AI Insights', 
-      icon: Brain,
-      premium: true,    // ✅ ADD THIS
-      new: true         // ✅ ADD THIS
-    },
-        { 
-          id: 'smart-cleanup',
-          label: 'Smart Cleanup', 
-          icon: Sparkles,
-          premium: true,
-          badge: badges.smartCleanup || 0,
-          new: true,
-          locked: badges.canUseCleanup === false
-        },
-        { 
-          id: 'smart-filters', 
-          label: 'Smart Filters', 
-          icon: Filter,
-          new: true 
-        },
-        {
-  id: 'auto-planner',
-  label: 'Auto Planner', 
-  icon: Calendar,
-  new: true,
-  highlight: true
-}
-        
+      title: 'EMAIL',
+      items: [
+        { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+        { id: 'inbox', label: 'Inbox', icon: Inbox, badge: badges.unread || 0 },
+        { id: 'archive', label: 'Archive', icon: Archive },
+        { id: 'sent', label: 'Sent', icon: Send },
+        { id: 'drafts', label: 'Drafts', icon: FileEdit, badge: badges.drafts || 0 },
+        { id: 'spam', label: 'Spam', icon: AlertOctagon, badge: badges.spam || 0, warn: true },
+        { id: 'trash', label: 'Trash', icon: Trash2, badge: badges.trash || 0, danger: true },
       ]
     },
-
     {
-  title: '📁 ORGANIZE',
-  items: [
-    { 
-      id: 'labels', 
-      label: 'Labels', 
-      icon: FolderOpen, 
-      action: onOpenLabels,
-      iconColor: 'text-cyan-300'  // ✅ ADD
+      title: 'AI TOOLS',
+      items: [
+        { id: 'suggestions', label: 'Suggestions', icon: Zap, badge: badges.suggestions || 0, pro: true },
+        { id: 'insights', label: 'AI Insights', icon: Brain, pro: true },
+        { id: 'smart-cleanup', label: 'Smart Cleanup', icon: Sparkles, badge: badges.smartCleanup || 0, pro: true },
+        { id: 'smart-filters', label: 'Smart Filters', icon: Filter },
+        { id: 'auto-planner', label: 'Auto Planner', icon: Calendar, pro: true },
+        { id: 'ai-email-writer', label: 'AI Email Writer', icon: Mail, pro: true, action: () => setShowAIComposer(true) },
+        { id: 'smart-broadcast', label: 'Smart Broadcast', icon: Send, pro: true },
+      ]
     },
-    { 
-      id: 'followups', 
-      label: 'Follow-ups', 
-      icon: Calendar, 
-      action: onOpenFollowUps,
-      badge: badges.followups || 0,
-      iconColor: 'text-pink-300'  // ✅ ADD
-    },
-    { 
-      id: 'categories', 
-      label: 'Categories', 
-      icon: Folder,
-      iconColor: 'text-emerald-300'  // ✅ ADD
-    }
-  ]
-},
     {
-  title: '⚙️ SETTINGS',
-  items: [
-    { 
-      id: 'settings', 
-      label: 'Settings', 
-      icon: Settings,
-      iconColor: 'text-yellow-400'
+      title: 'ORGANIZE',
+      items: [
+        { id: 'labels', label: 'Labels', icon: FolderOpen, action: onOpenLabels },
+        { id: 'followups', label: 'Follow-ups', icon: Calendar, badge: badges.followups || 0, action: onOpenFollowUps },
+      ]
     },
-    { 
-      id: 'preferences', 
-      label: 'Preferences', 
-      icon: Sliders,
-      
-      iconColor: 'text-orange-400'  // ✅ ADD
-    },
-    { 
-      id: 'connected-accounts', 
-      label: 'Connected Accounts', 
-      icon: Link2,
-      
-      iconColor: 'text-teal-300'  // ✅ ADD
-    },
-    { 
-      id: 'subscription', 
-      label: 'Subscription', 
-      icon: Crown,
-      highlight: true,
-      important: true,
-      gradientBg: true,
-      badge: badges.trialDaysLeft || 0
-      // No iconColor needed - special subscription styling
-    }
-  ]
-},
     {
-  title: '👤 ACCOUNT',
-  items: [
-    { 
-      id: 'profile', 
-      label: 'Profile', 
-      icon: User,
-      iconColor: 'text-blue-500'  // ✅ ADD
+      title: 'SETTINGS',
+      items: [
+        { id: 'settings', label: 'Settings', icon: Settings },
+        { id: 'preferences', label: 'Preferences', icon: Sliders },
+        { id: 'connected-accounts', label: 'Connected Accounts', icon: Link2 },
+        { id: 'subscription', label: 'Subscription', icon: Crown, upgrade: true },
+      ]
     },
-    { 
-      id: 'referrals', 
-      label: 'Referrals', 
-      icon: Gift,
-      badge: badges.referrals || 0,
-      new: true,
-      iconColor: 'text-rose-300'  // ✅ ADD
-    },
-    { 
-      id: 'activity-log', 
-      label: 'Activity Log', 
-      icon: Activity,
-      
-      iconColor: 'text-amber-300'  // ✅ ADD
+    {
+      title: 'ACCOUNT',
+      items: [
+        { id: 'profile', label: 'Profile', icon: User },
+        { id: 'referrals', label: 'Referrals', icon: Gift, badge: badges.referrals || 0 },
+        { id: 'activity-log', label: 'Activity Log', icon: Activity },
+      ]
     }
-  ]
-}
   ];
 
   const handleItemClick = (item) => {
@@ -250,291 +74,234 @@ useEffect(() => {
     } else {
       setCurrentView(item.id);
     }
+    if (onMobileClose) onMobileClose();
   };
 
-  const styles = `
-    .custom-scrollbar::-webkit-scrollbar {
-      width: 6px;
-    }
-    .custom-scrollbar::-webkit-scrollbar-track {
-      background: rgba(99, 102, 241, 0.1);
-      border-radius: 10px;
-    }
-    .custom-scrollbar::-webkit-scrollbar-thumb {
-      background: linear-gradient(to bottom, rgba(99, 102, 241, 0.4), rgba(168, 85, 247, 0.4));
-      border-radius: 10px;
-    }
-    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-      background: linear-gradient(to bottom, rgba(99, 102, 241, 0.6), rgba(168, 85, 247, 0.6));
-    }
-    
-    @keyframes pulse-slow {
-      0%, 100% {
-        opacity: 1;
-        transform: scale(1);
-      }
-      50% {
-        opacity: 0.9;
-        transform: scale(1.02);
-      }
-    }
-    .animate-pulse-slow {
-      animation: pulse-slow 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-    }
-
-    @keyframes shimmer {
-      0% {
-        background-position: -1000px 0;
-      }
-      100% {
-        background-position: 1000px 0;
-      }
-    }
-    .animate-shimmer {
-      animation: shimmer 3s infinite;
-      background: linear-gradient(
-        to right,
-        rgba(255, 255, 255, 0) 0%,
-        rgba(255, 255, 255, 0.3) 50%,
-        rgba(255, 255, 255, 0) 100%
-      );
-      background-size: 1000px 100%;
-    }
-  /* ✅ ADD THIS - Icon shimmer glow */
-  @keyframes icon-shimmer {
-    0% {
-      filter: drop-shadow(0 0 2px currentColor);
-    }
-    50% {
-      filter: drop-shadow(0 0 8px currentColor) drop-shadow(0 0 12px currentColor);
-    }
-    100% {
-      filter: drop-shadow(0 0 2px currentColor);
-    }
-  }
-  .animate-icon-shimmer {
-    animation: icon-shimmer 2s ease-in-out infinite;
-  }
-
-  `;
-
   return (
-    <div 
-  className={`bg-gradient-to-br ${gradients[gradientIndex]} text-white flex flex-col transition-all duration-1000 relative shadow-2xl ${
-    isCollapsed ? 'w-20' : 'w-64'
-  }`}
->
+    <div style={{
+      width: isCollapsed ? 64 : 240,
+      minHeight: '100vh',
+      background: 'white',
+      borderRight: '1px solid #f1f5f9',
+      display: 'flex',
+      flexDirection: 'column',
+      transition: 'width 0.25s cubic-bezier(0.22, 1, 0.36, 1)',
+      position: 'relative',
+      fontFamily: "'DM Sans', sans-serif",
+      overflowX: 'hidden',
+    }}>
 
-      <style>{styles}</style>
-
-      {/* Animated gradient overlay */}
-      <div className="absolute inset-0 bg-gradient-to-br from-white/5 via-transparent to-white/5 pointer-events-none"></div>
-
-      {/* Logo / Brand - CLICKABLE */}
+      {/* Brand */}
       <button
-        onClick={() => setCurrentView('dashboard')}
-        className="relative p-6 border-b border-white/20 flex items-center justify-between hover:bg-white/10 transition-all duration-300 w-full group backdrop-blur-sm overflow-hidden"
+        onClick={() => { setCurrentView('dashboard'); if (onMobileClose) onMobileClose(); }}
+        style={{
+          padding: isCollapsed ? '20px 0' : '20px 20px',
+          borderBottom: '1px solid #f1f5f9',
+          display: 'flex', alignItems: 'center', gap: 10,
+          background: 'none', border: 'none', borderBottom: '1px solid #f1f5f9',
+          cursor: 'pointer', width: '100%',
+          justifyContent: isCollapsed ? 'center' : 'flex-start',
+          transition: 'all 0.25s',
+        }}
       >
-        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700"></div>
+        <div style={{
+          width: 32, height: 32, borderRadius: 8, background: '#111827',
+          display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0
+        }}>
+          <Mail size={15} color="white" />
+        </div>
         {!isCollapsed && (
-          <div className="flex items-center space-x-3 relative z-10">
-            <div className="relative bg-gradient-to-br from-indigo-500 to-purple-600 p-2.5 rounded-xl shadow-lg group-hover:shadow-indigo-400/50 transition-all duration-300 group-hover:scale-110">
-              <Mail className="w-6 h-6" />
-              <div className="absolute inset-0 bg-white/20 rounded-xl blur opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-            </div>
-            <div>
-              <h1 className="font-bold text-lg group-hover:text-indigo-100 transition-colors duration-300">Gmail Cleanup AI</h1>
-              <p className="text-xs text-indigo-200 group-hover:text-white transition-colors duration-300">Smart Cleanup</p>
-            </div>
-          </div>
-        )}
-        {isCollapsed && (
-          <div className="mx-auto bg-white/20 p-2.5 rounded-xl backdrop-blur-sm group-hover:bg-white/30 transition-all duration-300 group-hover:scale-110 relative z-10">
-            <Mail className="w-6 h-6" />
+          <div style={{ textAlign: 'left', overflow: 'hidden' }}>
+            <div style={{ fontWeight: 700, fontSize: 14, color: '#0f172a', whiteSpace: 'nowrap' }}>InboxDetox</div>
+            <div style={{ fontSize: 11, color: '#94a3b8', fontWeight: 500 }}>Smart Cleanup</div>
           </div>
         )}
       </button>
 
-      {/* Toggle Button */}
+      {/* Collapse toggle */}
       <button
         onClick={() => setIsCollapsed(!isCollapsed)}
-        className="absolute top-20 -right-3 bg-white text-indigo-600 rounded-full p-1.5 shadow-xl hover:shadow-2xl transition-all duration-300 z-10 hover:scale-110 border-2 border-indigo-200"
+        style={{
+          position: 'absolute', top: 22, right: -12,
+          width: 24, height: 24, borderRadius: '50%',
+          background: 'white', border: '1px solid #e2e8f0',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          cursor: 'pointer', boxShadow: '0 2px 6px rgba(0,0,0,0.08)',
+          zIndex: 10, transition: 'all 0.2s',
+        }}
       >
-        {isCollapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+        {isCollapsed ? <ChevronRight size={13} color="#64748b" /> : <ChevronLeft size={13} color="#64748b" />}
       </button>
 
-      {/* Navigation */}
-      <nav className="py-6 overflow-y-auto custom-scrollbar flex-1" style={{ maxHeight: 'calc(100vh - 200px)' }}>
+      {/* Nav */}
+      <nav style={{ flex: 1, overflowY: 'auto', padding: '12px 0', scrollbarWidth: 'thin', scrollbarColor: '#e2e8f0 transparent' }}>
         {menuSections.map((section, idx) => (
-          <div key={idx} className="mb-6">
-            {!isCollapsed && (
-              <h3 className="px-6 text-xs font-bold text-indigo-200 uppercase tracking-wider mb-3 flex items-center gap-2">
-                <span>{section.title}</span>
-                <div className="flex-1 h-px bg-gradient-to-r from-white/30 to-transparent"></div>
-              </h3>
-            )}
-            {isCollapsed && idx > 0 && (
-              <div className="mx-auto w-8 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent mb-3" />
-            )}
-            <div className="space-y-1.5 px-3">
-              {section.items.map((item) => {
-                const Icon = item.icon;
-                const isActive = currentView === item.id;
-                const isSubscription = item.id === 'subscription';
-                const isSpam = item.id === 'spam';
-                const isTrash = item.id === 'trash';
-                
-                return (
-                  <button
-                    key={item.id}
-                    onClick={() => handleItemClick(item)}
-                    disabled={item.locked && !isSubscription}
-                    className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-300 group relative overflow-hidden ${
-                      item.locked && !isSubscription
-                        ? 'opacity-50 cursor-not-allowed'
-                        : ''
-                    } ${
-                      isActive 
-                        ? 'bg-white/15 backdrop-blur-sm shadow-lg shadow-white/10' 
-                        : 'hover:bg-white/10 hover:shadow-md'
-                    } ${
-                      isSubscription
-                        ? 'bg-gradient-to-r from-yellow-400 via-orange-400 to-pink-500 hover:from-yellow-500 hover:via-orange-500 hover:to-pink-600 shadow-xl shadow-orange-500/50 animate-pulse-slow' 
-                        : item.highlight 
-                        ? 'bg-white/5 hover:bg-white/10' 
-                        : ''
-                    } ${isCollapsed ? 'justify-center px-2' : ''}`}
-                    title={isCollapsed ? item.label : ''}
-                  >
-                    {/* Hover gradient effect */}
-                    <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/10 to-white/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-500"></div>
+          <div key={idx} style={{ marginBottom: 4 }}>
 
-                   <div className="relative z-10">
-  <Icon className={`${isCollapsed ? 'w-6 h-6' : 'w-5 h-5'} flex-shrink-0 transition-all duration-300 animate-icon-shimmer ${
-    isSubscription 
-      ? 'text-white drop-shadow-lg animate-bounce' 
-      : isActive
-      ? 'text-white scale-110'
-      : item.iconColor
-      ? `${item.iconColor} group-hover:text-white`
-      : item.premium 
-      ? 'text-yellow-300 drop-shadow-lg' 
-      : 'text-indigo-100 group-hover:text-white group-hover:scale-110'
-  }`} />
-                      
-                      {/* Badge for counts */}
-                      {item.badge > 0 && !item.locked && (
-                        <span className={`absolute -top-2 -right-2 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center animate-pulse shadow-lg ${
-                          isSpam 
-                            ? 'bg-gradient-to-r from-yellow-500 to-orange-500 shadow-yellow-500/50'
-                            : isTrash
-                            ? 'bg-gradient-to-r from-red-500 to-rose-500 shadow-red-500/50'
-                            : 'bg-gradient-to-r from-red-500 to-pink-500 shadow-red-500/50'
-                        }`}>
-                          {item.badge > 99 ? '99+' : item.badge}
-                        </span>
-                      )}
-                      
-                      {/* Premium sparkle */}
-                      {item.premium && !isCollapsed && !item.locked && (
-                        <Sparkles className="absolute -top-1 -right-1 w-3 h-3 text-yellow-300 animate-pulse drop-shadow-lg" />
-                      )}
-                    </div>
-                    
-                    {!isCollapsed && (
-  <div className="flex-1 flex items-center justify-between gap-1 relative z-10">
-                        <span className={`font-medium text-sm transition-all duration-300 ${
-                          isSubscription 
-                            ? 'font-bold text-white drop-shadow-lg' 
-                            : isActive
-                            ? 'text-white font-semibold'
-                            : item.highlight 
-                            ? 'font-semibold text-indigo-100' 
-                            : 'text-indigo-100 group-hover:text-white'
-                        }`}>
-                          {item.label}
-                        </span>
-                        
-                        {/* Special "UPGRADE" Badge for Subscription */}
-                        {isSubscription && (
-                          <span className="text-xs bg-white text-orange-600 px-2.5 py-1 rounded-full font-bold shadow-lg animate-pulse">
-                            UPGRADE
-                          </span>
-                        )}
-                        
-                        {/* "NEW" Badge */}
-                        {item.new && !isSubscription && (
-                          <span className="text-xs bg-gradient-to-r from-emerald-400 to-teal-400 text-white px-2.5 py-0.5 rounded-full font-bold animate-pulse shadow-lg">
-                            NEW
-                          </span>
-                        )}
-                        
-                        {/* Lock Icon for Locked Features */}
-                        {item.locked && !isCollapsed && (
-                          <span className="text-yellow-300 text-sm animate-pulse" title="Premium feature locked - quota exhausted">
-                            🔒
-                          </span>
-                        )}
-                        
-                        {/* Premium Badge (only show if NOT locked) */}
-                        {item.premium && !item.locked && (
-                          <span className="text-xs bg-gradient-to-r from-yellow-400 to-orange-400 text-yellow-900 px-2.5 py-0.5 rounded-full font-bold shadow-md">
-                            PRO
-                          </span>
-                        )}
-                        
-                        {/* Count Badge (if no number badge) */}
-                        {item.badge > 0 && !isCollapsed && !isSubscription && !item.locked && (
-                          <span className={`ml-auto text-white text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center shadow-lg ${
-                            isSpam
-                              ? 'bg-gradient-to-r from-yellow-500 to-orange-500'
-                              : isTrash
-                              ? 'bg-gradient-to-r from-red-500 to-rose-500'
-                              : 'bg-gradient-to-r from-red-500 to-pink-500'
-                          }`}>
-                            {item.badge > 99 ? '99+' : item.badge}
-                          </span>
+            {/* Section header */}
+            {!isCollapsed && (
+              <button
+                onClick={() => toggleSection(section.title)}
+                style={{
+                  width: '100%', padding: '6px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                  background: 'none', border: 'none', cursor: 'pointer', marginBottom: 2,
+                }}
+              >
+                <span style={{ fontSize: 10, fontWeight: 700, color: '#cbd5e1', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+                  {section.title}
+                </span>
+                <ChevronDown
+                  size={12}
+                  color="#cbd5e1"
+                  style={{ transform: expandedSections[section.title] ? 'rotate(0deg)' : 'rotate(-90deg)', transition: 'transform 0.2s' }}
+                />
+              </button>
+            )}
+
+            {isCollapsed && idx > 0 && (
+              <div style={{ margin: '8px auto', width: 28, height: 1, background: '#f1f5f9' }} />
+            )}
+
+            {/* Items */}
+            {(expandedSections[section.title] || isCollapsed) && (
+              <div style={{ padding: '0 8px' }}>
+                {section.items.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = currentView === item.id;
+                  const isUpgrade = item.upgrade;
+
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => handleItemClick(item)}
+                      title={isCollapsed ? item.label : ''}
+                      style={{
+                        width: '100%',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 10,
+                        padding: isCollapsed ? '9px 0' : '8px 10px',
+                        justifyContent: isCollapsed ? 'center' : 'flex-start',
+                        borderRadius: 10,
+                        border: 'none',
+                        cursor: 'pointer',
+                        marginBottom: 2,
+                        transition: 'all 0.15s',
+                        background: isUpgrade
+                          ? '#111827'
+                          : isActive
+                          ? '#f1f5f9'
+                          : 'transparent',
+                        position: 'relative',
+                      }}
+                      onMouseOver={e => {
+                        if (!isActive && !isUpgrade) e.currentTarget.style.background = '#f8fafc';
+                      }}
+                      onMouseOut={e => {
+                        if (!isActive && !isUpgrade) e.currentTarget.style.background = 'transparent';
+                      }}
+                    >
+                      {/* Icon */}
+                      <div style={{ position: 'relative', flexShrink: 0 }}>
+                        <Icon
+                          size={17}
+                          color={
+                            isUpgrade ? '#fde68a' :
+                            isActive ? '#2563eb' :
+                            item.danger ? '#ef4444' :
+                            item.warn ? '#f59e0b' :
+                            '#94a3b8'
+                          }
+                        />
+                        {/* Badge dot on icon (collapsed) */}
+                        {item.badge > 0 && isCollapsed && (
+                          <span style={{
+                            position: 'absolute', top: -4, right: -4,
+                            width: 8, height: 8, borderRadius: '50%',
+                            background: item.danger ? '#ef4444' : item.warn ? '#f59e0b' : '#3b82f6',
+                            border: '1.5px solid white',
+                          }} />
                         )}
                       </div>
-                    )}
-                    
-                    {/* Crown icon for subscription */}
-                    {isSubscription && !isCollapsed && (
-                      <Crown className="w-5 h-5 text-white animate-bounce drop-shadow-lg relative z-10" />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
+
+                      {/* Label + extras */}
+                      {!isCollapsed && (
+                        <>
+                          <span style={{
+                            flex: 1, fontSize: 13, fontWeight: isActive ? 600 : 500, textAlign: 'left',
+                            color: isUpgrade ? 'white' : isActive ? '#1d4ed8' : '#374151',
+                            overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+                          }}>
+                            {item.label}
+                          </span>
+
+                          {/* Upgrade badge */}
+                          {isUpgrade && (
+                            <span style={{
+                              fontSize: 10, fontWeight: 700, background: '#fde68a', color: '#92400e',
+                              padding: '2px 7px', borderRadius: 100, letterSpacing: '0.03em'
+                            }}>UPGRADE</span>
+                          )}
+
+                          {/* Pro badge */}
+                          {item.pro && !isUpgrade && (
+                            <span style={{
+                              fontSize: 9, fontWeight: 700, background: '#eff6ff', color: '#3b82f6',
+                              padding: '2px 6px', borderRadius: 100, letterSpacing: '0.03em', textTransform: 'uppercase'
+                            }}>Pro</span>
+                          )}
+
+                          {/* Count badge */}
+                          {item.badge > 0 && !isUpgrade && (
+                            <span style={{
+                              fontSize: 11, fontWeight: 700, minWidth: 20, height: 20,
+                              borderRadius: 100, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                              padding: '0 5px',
+                              background: item.danger ? '#fee2e2' : item.warn ? '#fef3c7' : '#eff6ff',
+                              color: item.danger ? '#ef4444' : item.warn ? '#d97706' : '#3b82f6',
+                            }}>
+                              {item.badge > 99 ? '99+' : item.badge}
+                            </span>
+                          )}
+                        </>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
         ))}
       </nav>
 
-      {/* Footer */}
-{!isCollapsed && (
-  <div className="p-6 border-t border-white/20 backdrop-blur-sm space-y-4">
-
-    {/* Existing Pro Tip Card */}
-    <div className="relative bg-gradient-to-br from-white/15 to-white/5 backdrop-blur-md rounded-xl p-4 border border-white/30 shadow-xl overflow-hidden group">
-      {/* Animated shimmer effect */}
-      <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000"></div>
-      </div>
-
-      <div className="relative z-10">
-        <div className="flex items-center space-x-2 mb-2">
-          <Sparkles className="w-4 h-4 text-yellow-300 animate-pulse drop-shadow-lg" />
-          <p className="text-xs text-white font-bold">💡 Pro Tip</p>
+      {/* Footer tip */}
+      {!isCollapsed && (
+        <div style={{ padding: '12px 12px 20px', borderTop: '1px solid #f1f5f9' }}>
+          <div style={{
+            background: '#f8fafc', borderRadius: 12, padding: '12px 14px',
+            border: '1px solid #f1f5f9',
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 5 }}>
+              <Sparkles size={12} color="#f59e0b" />
+              <span style={{ fontSize: 11, fontWeight: 700, color: '#374151' }}>Pro Tip</span>
+            </div>
+            <p style={{ fontSize: 12, color: '#94a3b8', lineHeight: 1.5, margin: 0 }}>
+              Use Smart Cleanup to remove thousands of old emails in one click.
+            </p>
+          </div>
         </div>
-        <p className="text-xs text-indigo-100 leading-relaxed">
-          Use Smart AI Suggestions to quickly clean up old emails and save hours every week!
-        </p>
-      </div>
-    </div>
+      )}
 
-  </div>
-)}
-
+      {createPortal(
+        <AIEmailComposer
+          isOpen={showAIComposer}
+          onClose={() => setShowAIComposer(false)}
+          onInsert={(email) => {
+            console.log('Generated email:', email);
+          }}
+        />,
+        document.body
+      )}
     </div>
   );
 };

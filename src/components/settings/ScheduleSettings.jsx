@@ -25,7 +25,7 @@ const ScheduleSettings = ({ onClose }) => {
 
   const loadSchedule = async () => {
     try {
-      const response = await fetch('/api/schedule/get', {
+      const response = await fetch(`${process.env.REACT_APP_API_URL}/api/schedule/get`, {
         credentials: 'include'
       });
       if (response.ok) {
@@ -51,7 +51,7 @@ const ScheduleSettings = ({ onClose }) => {
 
   const loadHistory = async () => {
     try {
-      const response = await fetch('/api/schedule/history', {
+      const response = await fetch(`${process.env.REACT_APP_API_URL}/api/schedule/history`, {
         credentials: 'include'
       });
       if (response.ok) {
@@ -66,7 +66,7 @@ const ScheduleSettings = ({ onClose }) => {
   const handleSave = async () => {
     setLoading(true);
     try {
-      const response = await fetch('/api/schedule/save', {
+      const response = await fetch(`${process.env.REACT_APP_API_URL}/api/schedule/save`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',

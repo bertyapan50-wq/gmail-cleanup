@@ -228,29 +228,42 @@ const confirmDelete = async () => {
         console.error('❌ Error deleting from Gmail:', error);
       }
     }
+
     
-    setFilters(filters.filter(f => f.id !== deleteConfirm));
-    setDeleteConfirm(null);
-  };
+     const updatedFilters = filters.filter(f => f.id !== deleteConfirm);
+  setFilters(updatedFilters);
+  localStorage.setItem('smartFilters', JSON.stringify(updatedFilters)); // ← ADD THIS!
+  
+  setDeleteConfirm(null);
+  alert('✅ Filter deleted!'); // ← ADD THIS
+};
 
   const testFilter = async (filter) => {
     try {
       setTestResults({ loading: true, filter: filter, emails: [], count: 0 });
 
-      const response = await fetch('${process.env.REACT_APP_API_URL}/api/filters/test', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ filter })
-      });
+      const response = await fetch(`${process.env.REACT_APP_API_URL}/api/filters/test`, {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  credentials: 'include',
+  body: JSON.stringify({ filter })
+});
 
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.error || 'Failed to test filter');
-      }
+let data;
+try {
+  data = await response.json();
+} catch (e) {
+  console.error('❌ Response was not JSON:', await response.text());
+  setTestResults({ loading: false, filter: filter, emails: [], count: 0, error: 'Invalid JSON response from server' });
+  return;
+}
 
-      const data = await response.json();
-      setTestResults({ loading: false, filter: filter, emails: data.emails, count: data.count, query: data.query });
+if (!response.ok) {
+  throw new Error(data.error || 'Failed to test filter');
+}
+
+setTestResults({ loading: false, filter: filter, emails: data.emails, count: data.count, query: data.query });
+
 
     } catch (error) {
       console.error('❌ Error testing filter:', error);
@@ -274,24 +287,33 @@ const confirmDelete = async () => {
         const validation = validateLabelName(action.value);
         if (!validation.valid) {
           alert(`❌ ${validation.error}\n\nPlease edit the filter and fix the label name.`);
+//    ^ Dapat parenthesis ( ) hindi backtick `
+
           setSyncing(null);
           return;
         }
       }
     }
     
-    const response = await fetch('${process.env.REACT_APP_API_URL}/api/filters/create', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'include',
-      body: JSON.stringify({ filter })
-    });
+    const response = await fetch(`${process.env.REACT_APP_API_URL}/api/filters/create`, {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  credentials: 'include',
+  body: JSON.stringify({ filter })
+});
+
     
     // ✅ Handle permission errors with re-authentication
-    if (response.status === 403) {
-      const errorData = await response.json();
-      
-      if (errorData.needsReauth) {
+    // ✅ Handle permission errors with re-authentication
+if (response.status === 403 || response.status === 401) {
+  let errorData;
+  try {
+    errorData = await response.json();
+  } catch (e) {
+    errorData = { needsReauth: true };
+  }
+  
+  if (errorData.needsReauth) {
         const confirmed = window.confirm(
           '🔐 Gmail Permission Required!\n\n' +
           'Your account needs to be re-authenticated with Gmail filter permissions.\n\n' +
@@ -299,7 +321,8 @@ const confirmDelete = async () => {
         );
         
         if (confirmed) {
-           window.location.href = '/api/auth/reauth';
+           window.location.href = `${process.env.REACT_APP_API_URL}/api/auth/reauth`;
+
         }
         
         setSyncing(null);
@@ -355,7 +378,7 @@ const confirmDelete = async () => {
     try {
       console.log('⚡ Applying filter to existing emails:', filter.name);
       
-      const response = await fetch('${process.env.REACT_APP_API_URL}/api/filters/apply', {
+      const response = await fetch(`${process.env.REACT_APP_API_URL}/api/filters/apply`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',

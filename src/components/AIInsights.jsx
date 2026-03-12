@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Brain, TrendingUp, TrendingDown, Mail, Users, Calendar, Zap, AlertCircle, CheckCircle, Loader2, X, Eye, Shield } from 'lucide-react';
+import { Brain, TrendingUp, TrendingDown, Mail, Users, Calendar, Zap, AlertCircle, CheckCircle, Loader2, X, Eye, Shield, Archive, Trash2 } from 'lucide-react';
 
 const AIInsights = ({ emails, onRefresh }) => {
   const [insights, setInsights] = useState(null);
@@ -104,30 +104,29 @@ const AIInsights = ({ emails, onRefresh }) => {
     setPreviewModal(suggestion);
   };
 
-  const handleApplyAction = async () => {
+  const handleApplyAction = async (customAction = null) => {
     if (!previewModal) return;
 
     setIsProcessing(true);
 
     try {
       const emailIds = previewModal.email_ids || [];
-      console.log('🔍 Applying action:', previewModal.suggested_actions[0]);
+      const action = customAction || previewModal.suggested_actions[0];
+      console.log('🔍 Applying action:', action);
       console.log('🔍 Total emails:', emailIds.length);
-
 
       // Determine endpoint based on action
       let endpoint = '';
-      let action = previewModal.suggested_actions[0];
       
-      if (action === 'DELETE_ALL') {
-        endpoint = `${process.env.REACT_APP_API_URL}/api/email/delete`;
-      } else if (action === 'ARCHIVE_ALL' || action === 'MUTE_SENDER') {
-        endpoint = `${process.env.REACT_APP_API_URL}/api/email/archive`;
+      if (action === 'DELETE_ALL' || action === 'DELETE') {
+        endpoint = `/api/email/delete`;
+      } else if (action === 'ARCHIVE_ALL' || action === 'ARCHIVE' || action === 'MUTE_SENDER') {
+        endpoint = `/api/email/archive`;
       }
 
       console.log('📤 Calling:', endpoint);
 
-      const response = await fetch(endpoint, {
+      const response = await fetch(`${process.env.REACT_APP_API_URL}${endpoint}`, {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',
@@ -188,7 +187,7 @@ const AIInsights = ({ emails, onRefresh }) => {
       {/* Preview Modal */}
       {previewModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4 animate-in fade-in duration-300">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[80vh] overflow-hidden">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-hidden flex flex-col">
             <div className="bg-gradient-to-r from-indigo-600 to-purple-600 p-6 text-white">
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
@@ -218,29 +217,29 @@ const AIInsights = ({ emails, onRefresh }) => {
               </div>
             </div>
 
-            <div className="p-6">
-              {/* AI Reasoning */}
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
-                <h4 className="font-semibold text-blue-900 mb-2">🤖 AI Reasoning:</h4>
-                <ul className="text-sm text-blue-800 space-y-1">
-                  {previewModal.reasons?.map((reason, idx) => (
-                    <li key={idx} className="flex items-center space-x-2">
-                      <CheckCircle className="w-4 h-4" />
-                      <span>{reason.replace(/_/g, ' ')}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+            <div className="p-6 overflow-y-auto flex-1">
+  {/* AI Reasoning */}
+  <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
+    <h4 className="font-semibold text-blue-900 mb-2">🤖 AI Reasoning:</h4>
+    <ul className="text-sm text-blue-800 space-y-1">
+      {previewModal.reasons?.map((reason, idx) => (
+        <li key={idx} className="flex items-center space-x-2">
+          <CheckCircle className="w-4 h-4" />
+          <span>{reason.replace(/_/g, ' ')}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
 
-              {/* Safety Note */}
-              <div className="bg-green-50 border border-green-200 rounded-lg p-3 mb-4">
-                <p className="text-sm text-green-800">
-                  ℹ️ {previewModal.safety_note}
-                </p>
-              </div>
+  {/* Safety Note */}
+  <div className="bg-green-50 border border-green-200 rounded-lg p-3 mb-4">
+    <p className="text-sm text-green-800">
+      ℹ️ {previewModal.safety_note}
+    </p>
+  </div>
 
-              {/* Email Preview */}
-              <div className="max-h-80 overflow-y-auto space-y-2">
+  {/* Email Preview */}
+  <div className="max-h-60 overflow-y-auto space-y-2">
                 {previewModal.emails?.slice(0, 20).map((email, idx) => (
                   <div key={idx} className="p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
                     <div className="flex items-start justify-between">
@@ -268,28 +267,50 @@ const AIInsights = ({ emails, onRefresh }) => {
               </div>
             </div>
 
-            <div className="bg-gray-50 p-6 flex space-x-3">
-              <button
-                onClick={() => setPreviewModal(null)}
-                className="flex-1 px-6 py-3 bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold rounded-xl transition"
-                disabled={isProcessing}
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleApplyAction}
-                disabled={isProcessing}
-                className="flex-1 px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-semibold rounded-xl transition flex items-center justify-center space-x-2 disabled:opacity-50"
-              >
-                {isProcessing ? (
-                  <>
-                    <Loader2 className="w-5 h-5 animate-spin" />
-                    <span>Processing...</span>
-                  </>
-                ) : (
-                  <span>Apply: {previewModal.suggested_actions?.[0]?.replace(/_/g, ' ')}</span>
-                )}
-              </button>
+            <div className="bg-gray-50 p-6 flex-shrink-0 border-t">
+              <div className="flex space-x-3 mb-3">
+                <button
+                  onClick={() => setPreviewModal(null)}
+                  className="flex-1 px-6 py-3 bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold rounded-xl transition"
+                  disabled={isProcessing}
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={() => handleApplyAction()}
+                  disabled={isProcessing}
+                  className="flex-1 px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-semibold rounded-xl transition flex items-center justify-center space-x-2 disabled:opacity-50"
+                >
+                  {isProcessing ? (
+                    <>
+                      <Loader2 className="w-5 h-5 animate-spin" />
+                      <span>Processing...</span>
+                    </>
+                  ) : (
+                    <span>Apply: {previewModal.suggested_actions?.[0]?.replace(/_/g, ' ')}</span>
+                  )}
+                </button>
+              </div>
+              
+              {/* Additional Actions */}
+              <div className="flex space-x-3">
+                <button
+                  onClick={() => handleApplyAction('ARCHIVE')}
+                  disabled={isProcessing}
+                  className="flex-1 px-4 py-2.5 bg-gray-600 hover:bg-gray-700 text-white font-medium rounded-lg transition flex items-center justify-center space-x-2 disabled:opacity-50"
+                >
+                  <Archive className="w-4 h-4" />
+                  <span>Archive All</span>
+                </button>
+                <button
+                  onClick={() => handleApplyAction('DELETE')}
+                  disabled={isProcessing}
+                  className="flex-1 px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white font-medium rounded-lg transition flex items-center justify-center space-x-2 disabled:opacity-50"
+                >
+                  <Trash2 className="w-4 h-4" />
+                  <span>Delete All</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>

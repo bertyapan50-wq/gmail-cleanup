@@ -32,7 +32,7 @@ const ReferralsView = () => {
   const loadReferralData = async () => {
     try {
       // ✅ FIXED: Use credentials include (cookies) instead of Bearer token
-      const response = await fetch('/api/referral/info', {
+      const response = await fetch(`${process.env.REACT_APP_API_URL}/api/referral/info`, {
         method: 'GET',
         credentials: 'include',
         headers: {
@@ -45,15 +45,15 @@ const ReferralsView = () => {
         
         // ✅ Map the response data correctly
         const formattedData = {
-          referralCode: data.referralCode,
-          referralLink: data.referralLink,
-          stats: data.stats,
-          rewards: {
-            monthsFree: Math.floor(data.stats.activeReferrals / 3),
-            yearsFree: Math.floor(data.stats.activeReferrals / 10),
-            lifetimePremium: data.stats.activeReferrals >= 25
-          }
-        };
+  referralCode: data.referralCode,
+  referralLink: `${window.location.origin}/?ref=${data.referralCode}`, // ✅ USE DYNAMIC CODE
+  stats: data.stats,
+  rewards: {
+    monthsFree: Math.floor(data.stats.activeReferrals / 3),
+    yearsFree: Math.floor(data.stats.activeReferrals / 10),
+    lifetimePremium: data.stats.activeReferrals >= 25
+  }
+};
         
         setReferralData(formattedData);
         
@@ -74,24 +74,25 @@ const ReferralsView = () => {
   };
 
   const loadDemoData = () => {
-    const demoData = {
-      referralCode: 'DEMO' + Math.random().toString(36).substring(2, 8).toUpperCase(),
-      referralLink: `${window.location.origin}/signup?ref=DEMO`,
-      stats: {
-        totalReferrals: 0,
-        activeReferrals: 0,
-        pendingReferrals: 0,
-        earnedRewards: 0
-      },
-      rewards: {
-        monthsFree: 0,
-        yearsFree: 0,
-        lifetimePremium: false
-      }
-    };
-    setReferralData(demoData);
-    setReferralsList([]);
+  const demoCode = Math.random().toString(36).substring(2, 8).toUpperCase();
+  const demoData = {
+    referralCode: demoCode,
+    referralLink: `${window.location.origin}/?ref=${demoCode}`, // ✅ FIXED
+    stats: {
+      totalReferrals: 0,
+      activeReferrals: 0,
+      pendingReferrals: 0,
+      earnedRewards: 0
+    },
+    rewards: {
+      monthsFree: 0,
+      yearsFree: 0,
+      lifetimePremium: false
+    }
   };
+  setReferralData(demoData);
+  setReferralsList([]);
+};
 
   const copyToClipboard = async (text) => {
     try {

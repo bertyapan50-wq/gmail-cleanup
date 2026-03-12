@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
-import { Mail, Archive, Trash2, Star, Eye, Clock, Check, Sparkles } from 'lucide-react';
+import { Mail, Archive, Trash2, Star, Eye, Clock, Check, Sparkles, X, Send } from 'lucide-react';
 
 function SuggestionCard({ suggestion, onComplete, priorityColor, priorityIcon }) {
   const [processing, setProcessing] = useState(false);
+const [showReplyBox, setShowReplyBox] = useState(false);
+const [replyText, setReplyText] = useState('');
+const [sending, setSending] = useState(false);
 
   const handleAction = async (action, emailId) => {
     try {
@@ -29,7 +32,7 @@ function SuggestionCard({ suggestion, onComplete, priorityColor, priorityIcon })
           return;
       }
 
-      const response = await fetch(endpoint, {
+      const response = await fetch(`${process.env.REACT_APP_API_URL}${endpoint}`, {
         method,
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
@@ -106,13 +109,13 @@ function SuggestionCard({ suggestion, onComplete, priorityColor, priorityIcon })
       {/* Quick Actions */}
       <div className="flex flex-wrap gap-2">
         <button
-          onClick={() => window.open(`https://mail.google.com/mail/u/0/#inbox/${suggestion.id}`, '_blank')}
-          className="flex items-center space-x-1 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium disabled:opacity-50"
-          disabled={processing}
-        >
-          <Mail className="w-4 h-4" />
-          <span>Reply</span>
-        </button>
+  onClick={() => setShowReplyBox(!showReplyBox)}
+  className="flex items-center space-x-1 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium disabled:opacity-50"
+  disabled={processing}
+>
+  <Mail className="w-4 h-4" />
+  <span>Reply</span>
+</button>
 
         <button
           onClick={() => handleAction('archive', suggestion.id)}
@@ -155,6 +158,82 @@ function SuggestionCard({ suggestion, onComplete, priorityColor, priorityIcon })
         <div className="mt-3 flex items-center space-x-2 text-xs text-gray-500">
           <div className="w-3 h-3 border-2 border-gray-300 border-t-blue-600 rounded-full animate-spin"></div>
           <span>Processing...</span>
+        </div>
+      )}
+
+      {/* Reply Box */}
+      {showReplyBox && (
+        <div className="mt-4 border-t pt-4">
+          <div className="flex items-center justify-between mb-2">
+            <h4 className="font-semibold text-gray-700">Reply to {suggestion.from}</h4>
+            <button
+              onClick={() => {
+                setShowReplyBox(false);
+                setReplyText('');
+              }}
+              className="text-gray-500 hover:text-gray-700"
+            >
+              <X size={20} />
+            </button>
+          </div>
+          <textarea
+            value={replyText}
+            onChange={(e) => setReplyText(e.target.value)}
+            placeholder="Type your reply here..."
+            className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+            rows="4"
+            disabled={sending}
+          />
+          <div className="flex justify-end space-x-2 mt-2">
+            <button
+              onClick={() => {
+                setShowReplyBox(false);
+                setReplyText('');
+              }}
+              className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+              disabled={sending}
+            >
+              Cancel
+            </button>
+            <button
+              onClick={async () => {
+                if (!replyText.trim()) return;
+                
+                try {
+                  setSending(true);
+                  const response = await fetch(`${process.env.REACT_APP_API_URL}/api/email/reply`, {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                      emailId: suggestion.id,
+                      message: replyText
+                    })
+                  });
+
+                  if (response.ok) {
+                    console.log('✅ Reply sent successfully');
+                    setShowReplyBox(false);
+                    setReplyText('');
+                    onComplete(suggestion.id);
+                  } else {
+                    console.error('Failed to send reply:', await response.text());
+                    alert('Failed to send reply. Please try again.');
+                  }
+                } catch (error) {
+                  console.error('Error sending reply:', error);
+                  alert('Error sending reply. Please try again.');
+                } finally {
+                  setSending(false);
+                }
+              }}
+              className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
+              disabled={sending || !replyText.trim()}
+            >
+              <Send size={16} />
+              <span>{sending ? 'Sending...' : 'Send Reply'}</span>
+            </button>
+          </div>
         </div>
       )}
     </div>

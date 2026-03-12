@@ -27,7 +27,7 @@ export const ThemeProvider = ({ children }) => {
 
   const loadPreferences = async () => {
     try {
-      const response = await fetch('/api/settings/preferences', {
+      const response = await fetch(`${process.env.REACT_APP_API_URL}/api/settings/preferences`, {
         credentials: 'include'
       });
       const data = await response.json();
@@ -89,7 +89,7 @@ export const ThemeProvider = ({ children }) => {
     
     // Save to backend in background
     if (preferences) {
-      fetch('/api/settings/preferences', {
+      fetch(`${process.env.REACT_APP_API_URL}/api/settings/preferences`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',

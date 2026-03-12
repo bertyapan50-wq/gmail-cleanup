@@ -116,7 +116,7 @@ function DraftsView() {
     if (!window.confirm('Delete this draft?')) return;
     
     try {
-      const response = await fetch(`/api/email/drafts/${draftId}`, {
+      const response = await fetch(`${process.env.REACT_APP_API_URL}/api/email/drafts/${draftId}`, {
         method: 'DELETE',
         credentials: 'include'
       });

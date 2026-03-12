@@ -44,6 +44,7 @@ export default function InboxView({
   const [loadingFullContent, setLoadingFullContent] = useState(false);
   const [fullEmailBody, setFullEmailBody] = useState(null);
   const [loadError, setLoadError] = useState(null);
+ const [refreshing, setRefreshing] = useState(false);
   const emailsPerPage = 20;
 
 // ✅ ADD THESE 3 LINES HERE:
@@ -267,12 +268,20 @@ const handleReply = async () => {
           </div>
           
           <button 
-            onClick={() => window.location.reload()}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-all"
-            title="Refresh"
-          >
-            <RefreshCw className="w-5 h-5 text-gray-600" />
-          </button>
+  onClick={async () => {
+    setRefreshing(true);
+    try {
+      await new Promise(resolve => setTimeout(resolve, 500)); // Small delay
+      window.location.reload();
+    } finally {
+      setRefreshing(false);
+    }
+  }}
+  className="p-2 hover:bg-gray-100 rounded-lg transition-all"
+  title="Refresh"
+>
+  <RefreshCw className={`w-5 h-5 text-gray-600 ${refreshing ? 'animate-spin' : ''}`} />
+</button>
         </div>
 
         {/* Search & Filter Bar */}
@@ -337,6 +346,12 @@ const handleReply = async () => {
           </div>
         )}
       </div>
+{/* Small loading bar at top when refreshing */}
+{refreshing && (
+  <div className="h-1 bg-indigo-100 overflow-hidden">
+    <div className="h-full bg-indigo-600 animate-pulse" style={{ width: '60%' }}></div>
+  </div>
+)}
 
       {/* Email List */}
       <div className="flex-1 bg-white rounded-xl shadow-sm border overflow-hidden flex flex-col">

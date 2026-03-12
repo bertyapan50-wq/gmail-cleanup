@@ -1,5 +1,8 @@
 
 // ✅ ADD THIS IMPORT
+import PrivacyPolicy from './pages/PrivacyPolicy';
+import TermsOfService from './pages/TermsOfService';
+import Contact from './pages/Contact';
 import AuthCallback from './pages/AuthCallback';
 import { ThemeProvider } from './contexts/ThemeContext';
 import ActionableDashboard from './components/ActionableDashboard';
@@ -7,6 +10,7 @@ import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 
 // ===== EXISTING COMPONENTS =====
+import SignInPage from './components/SignInPage';
 import LandingPage from './components/LandingPage';
 import AIInsights from './components/AIInsights';
 import LabelManager from './components/LabelManager';
@@ -14,6 +18,7 @@ import FollowUpManager from './components/FollowUpManager';
 import EmailViewer from './components/EmailViewer';
 import AppLayout from './components/AppLayout';
 import Sidebar from './components/Sidebar';
+
 
 // ===== NEW COMPONENTS - EMAIL SECTION =====
 import InboxView from './components/email/InboxView';
@@ -29,12 +34,9 @@ import SmartFilters from './components/ai-tools/SmartFilters';
 import SmartCleanup from './components/SmartCleanup'; // ← ✅ ADDED!
 import SuggestionsView from './components/SuggestionsView';
 import AutoPlanner from './components/ai-tools/AutoPlanner';
+import AIEmailComposer from './components/AIEmailComposer'; // ✅ ADD THIS
+import SmartBroadcast from './components/ai-tools/SmartBroadcast';
 
-
-
-
-// ===== NEW COMPONENTS - ORGANIZE =====
-import Categories from './components/organize/Categories';
 
 // ===== NEW COMPONENTS - SETTINGS =====
 import SimplePreferences from './components/settings/SimplePreferences';
@@ -85,7 +87,8 @@ const [followUpsLoading, setFollowUpsLoading] = useState(false);
 const [selectedEmailForView, setSelectedEmailForView] = useState(null); // ✅ ADD THIS
 const [isEmailViewerOpen, setIsEmailViewerOpen] = useState(false); 
 const [showSmartCleanupGate, setShowSmartCleanupGate] = useState(false);
-
+const [isAIComposerOpen, setIsAIComposerOpen] = useState(false);        // ✅ ADD THIS
+const [showAIComposerGate, setShowAIComposerGate] = useState(false);    // ✅ ADD THIS
   
   // Check authentication on page load
 useEffect(() => {
@@ -116,6 +119,7 @@ useEffect(() => {
     alert(`🎉 You're invited! Sign up to get 14-day Premium trial using code: ${refCode}`);
   }
 }, []);
+
 
   // Check if user is authenticated
   const checkAuth = async () => {
@@ -210,6 +214,29 @@ const canUseCleanup = () => {
   const quota = getCleanupQuota();
   return quota.canCleanup;
 };
+// ==================== ACTIVITY LOGGER ====================
+// ✅ ADD THIS: Helper function to log user activities
+const logActivity = async (action, description, details = {}) => {
+  try {
+    await fetch(`${process.env.REACT_APP_API_URL}/api/activity`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      credentials: 'include',
+      body: JSON.stringify({
+        action,
+        description,
+        details,
+        status: 'success'
+      })
+    });
+    console.log('✅ Activity logged:', description);
+  } catch (error) {
+    console.error('❌ Failed to log activity:', error);
+    // Don't throw - logging failures shouldn't break the app
+  }
+};
 // Handle Smart Cleanup Access
 const handleSmartCleanupAccess = () => {
   const hasAccess = 
@@ -228,6 +255,59 @@ const handleSmartCleanupAccess = () => {
 const handleTrialActivated = async () => {
   await checkAuth();
   setCurrentView('insights');
+};
+// ✅ ADD THIS ENTIRE FUNCTION
+// Handle AI Email Composer Access
+// ✅ FIXED: AI Email Composer Access Check
+// ✅ FIXED: AI Email Composer Access Check
+// ✅ FIXED: AI Email Composer Access Check
+// ✅ FIXED: AI Email Composer Access Check WITH DEBUG
+const handleOpenAIComposer = () => {
+  console.log('═══════════════════════════════════');
+  console.log('🎨 AI EMAIL COMPOSER ACCESS CHECK');
+  console.log('═══════════════════════════════════');
+  
+  const now = new Date();
+  const trialEnd = user?.trialEndDate ? new Date(user.trialEndDate) : null;
+  
+  console.log('👤 User:', user?.email);
+  console.log('💎 Tier:', user?.subscriptionTier);
+  console.log('🎯 Trial Used:', user?.trialUsed);
+  console.log('📅 Trial End:', trialEnd);
+  console.log('⏰ Now:', now);
+  
+  // Check if trial is EXPIRED
+  const isTrialExpired = user?.trialUsed && 
+                         trialEnd && 
+                         now > trialEnd;
+  
+  console.log('🔥 Trial Expired?:', isTrialExpired);
+  
+  // Check if user has PREMIUM subscription
+  const hasPremium = user?.subscriptionTier === 'premium' ||
+                     user?.subscriptionTier === 'pro' || 
+                     user?.subscriptionTier === 'enterprise';
+  
+  console.log('💎 Has Premium?:', hasPremium);
+  
+  // Check if trial is ACTIVE
+  const isTrialActive = trialEnd && now < trialEnd;
+  
+  console.log('✅ Trial Active?:', isTrialActive);
+  
+  // Allow access if: Premium OR Trial Active
+  const hasAccess = hasPremium || isTrialActive;
+  
+  console.log('🚪 Has Access?:', hasAccess);
+  console.log('═══════════════════════════════════');
+  
+  if (hasAccess) {
+    console.log('✅ OPENING AI COMPOSER');
+    setIsAIComposerOpen(true);
+  } else {
+    console.log('❌ BLOCKING - SHOWING UPGRADE GATE');
+    setShowAIComposerGate(true);
+  }
 };
 // ✅ NEW: Better importance calculator
 const calculateImportanceFromEmail = (email) => {
@@ -941,6 +1021,14 @@ const handleDelete = async (selectedIds) => {
 
     setEmails(prev => prev.filter(e => !selectedIds.includes(e.id)));
     setReportData(prev => ({ ...prev, deleted: prev.deleted + selectedIds.length }));
+    
+    // ✅ ADD THIS: Log the activity
+    await logActivity(
+      'email_deleted',
+      `Deleted ${selectedIds.length} email${selectedIds.length > 1 ? 's' : ''}`,
+      { count: selectedIds.length, emailIds: selectedIds.slice(0, 5) }
+    );
+    
   } catch (err) {
     console.error('Failed to delete emails:', err);
   } finally {
@@ -956,20 +1044,27 @@ const handleArchive = async (selectedIds) => {
   setIsLoading(true);
 
   try {
-    const res = await fetch('/api/email/archive', {
+    const res = await fetch(`${process.env.REACT_APP_API_URL}/api/email/archive`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      credentials: 'include', // ✅ ALREADY FIXED
+      credentials: 'include',
       body: JSON.stringify({ emailIds: selectedIds })
     });
     const data = await res.json();
     console.log('Archive response:', data);
 
-    // Mark as archived in local state
     setEmails(prev =>
       prev.map(e => selectedIds.includes(e.id) ? { ...e, category: 'Archived' } : e)
     );
     setReportData(prev => ({ ...prev, archived: prev.archived + selectedIds.length }));
+    
+    // ✅ ADD THIS: Log the activity
+    await logActivity(
+      'email_archived',
+      `Archived ${selectedIds.length} email${selectedIds.length > 1 ? 's' : ''}`,
+      { count: selectedIds.length, emailIds: selectedIds.slice(0, 5) }
+    );
+    
   } catch (err) {
     console.error('Failed to archive emails:', err);
   } finally {
@@ -987,7 +1082,7 @@ const handleBulkAction = async (action, emailIds = null, fromSuggestion = false)
 
     // Call backend API to actually delete/archive in Gmail
     if (action === 'delete') {
-      const response = await fetch('/api/email/delete', { // ✅ CHANGED: /api/email/delete
+      const response = await fetch(`${process.env.REACT_APP_API_URL}/api/email/delete`, { // ✅ CHANGED: /api/email/delete
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include', // ✅ ALREADY FIXED
@@ -997,7 +1092,7 @@ const handleBulkAction = async (action, emailIds = null, fromSuggestion = false)
       const data = await response.json();
       console.log('Delete result:', data);
     } else if (action === 'archive') {
-      const response = await fetch('/api/email/archive', { // ✅ CHANGED: /api/email/archive
+      const response = await fetch(`${process.env.REACT_APP_API_URL}/api/email/archive`, {// ✅ CHANGED: /api/email/archive
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include', // ✅ ALREADY FIXED
@@ -1069,12 +1164,17 @@ const rejectSuggestion = () => {
 
   const selectedCount = emails.filter(e => e.selected).length;
 
- if (!isAuthenticated) {
-  // ✅ Check if this is the OAuth callback
-  const urlParams = new URLSearchParams(window.location.search);
+const [showSignIn, setShowSignIn] = useState(false);
+
+if (!isAuthenticated) {
+  if (showSignIn) {
+    return <SignInPage onLogin={handleLogin} />;
+  }
+  return <LandingPage onLogin={() => setShowSignIn(true)} />;
+
+
   
-  // Normal landing page
-  return <LandingPage onLogin={handleLogin} />;
+
 }
   return (
   <AppLayout 
@@ -1549,7 +1649,7 @@ onBulkUnsubscribe={async (emailIds) => {
     // const data = await response.json();
     
     // Option 2: For now, archive them (temporary solution)
-    const response = await fetch('/api/email/archive', {
+    const response = await fetch(`${process.env.REACT_APP_API_URL}/api/email/archive`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
@@ -1603,12 +1703,7 @@ onBulkUnsubscribe={async (emailIds) => {
 
 
         )}
-{/* ✅ Auto Planner View - MOVE THIS HERE (OUTSIDE dashboard) */}
-{currentView === 'auto-planner' && (
-  <div className="animate-in fade-in duration-300">
-    <AutoPlanner />
-  </div>
-)}
+
 
         {/* Suggestions View */}
 {/* Inbox View */}
@@ -1757,12 +1852,7 @@ onBulkUnsubscribe={async (emailIds) => {
     <SmartFilters emails={emails} />
   </div>
 )}
-{/* ✅ ADD THIS - Categories View */}
-{currentView === 'categories' && (
-  <div className="animate-in fade-in duration-300">
-    <Categories />
-  </div>
-)}
+
 
         {/* Settings View */}
         {/* AI Insights View */}
@@ -1887,6 +1977,12 @@ onBulkUnsubscribe={async (emailIds) => {
     <ReferralsView user={user} />
   </div>
 )}
+{/* ✅ NEW: Smart Broadcast View */}
+{currentView === 'smart-broadcast' && (
+  <div className="animate-in fade-in duration-300">
+    <SmartBroadcast />
+  </div>
+)}
 
 {/* Activity Log View */}
 {currentView === 'activity-log' && (
@@ -1917,7 +2013,69 @@ onBulkUnsubscribe={async (emailIds) => {
 
 )}
  
-      
+      {/* ✅ AI Email Composer Upgrade Gate */}
+{showAIComposerGate && (
+  <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4 animate-in fade-in duration-200">
+    <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 animate-in slide-in-from-bottom duration-300">
+      <div className="text-center">
+        {/* Icon */}
+        <div className="bg-gradient-to-br from-indigo-500 to-purple-600 p-4 rounded-full w-20 h-20 mx-auto mb-6 flex items-center justify-center">
+          <Sparkles className="w-10 h-10 text-white" />
+        </div>
+        
+        {/* Title */}
+        <h2 className="text-2xl font-bold text-gray-800 mb-3">
+          AI Email Writer Locked 🔒
+        </h2>
+        
+        {/* Description */}
+        <p className="text-gray-600 mb-2">
+          AI Email Writer is a Pro feature.
+        </p>
+        <p className="text-gray-700 font-medium mb-6">
+          Upgrade to Pro to unlock AI-powered email composition!
+        </p>
+        
+        {/* Features */}
+        <div className="bg-indigo-50 rounded-lg p-4 mb-6 text-left">
+          <p className="text-sm text-indigo-800 font-semibold mb-2">
+            ✨ AI Email Writer Features:
+          </p>
+          <ul className="text-sm text-indigo-700 space-y-1">
+            <li>• Generate professional emails in seconds</li>
+            <li>• Multiple tone options (professional, casual, friendly)</li>
+            <li>• Context-aware suggestions</li>
+            <li>• Quick templates for common scenarios</li>
+          </ul>
+        </div>
+        
+        {/* Buttons */}
+        <div className="flex gap-3">
+          <button
+            onClick={() => setShowAIComposerGate(false)}
+            className="flex-1 px-4 py-3 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg font-medium transition-all"
+          >
+            Cancel
+          </button>
+          <button
+            onClick={() => {
+              setShowAIComposerGate(false);
+              setCurrentView('subscription');
+            }}
+            className="flex-1 px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white rounded-lg font-bold transition-all shadow-lg hover:shadow-xl transform hover:scale-105"
+          >
+            Upgrade to Pro
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+)}
+
+
+
+      {/* ✅ ADD FLOATING ACTION BUTTONS HERE */}
+      <div className="fixed bottom-6 right-6 z-50 flex flex-col gap-3"></div>
       {/* ✅ ADD FLOATING ACTION BUTTONS HERE */}
       <div className="fixed bottom-6 right-6 z-50 flex flex-col gap-3">
        {/* ✅ Email Viewer Modal */}
@@ -1930,28 +2088,26 @@ onBulkUnsubscribe={async (emailIds) => {
           }}
         />
       )}
-        {/* Follow-ups FAB with Badge */}
-        <button
-          onClick={() => setIsFollowUpModalOpen(true)}
-          className="relative bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-600 hover:to-red-700 text-white p-4 rounded-full shadow-2xl hover:shadow-3xl transition-all duration-200 transform hover:scale-110"
-          title="View Follow-ups"
-        >
-          <Calendar className="w-6 h-6" />
-          {followUps.due?.length > 0 && (
-            <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center animate-bounce">
-              {followUps.due.length}
-            </span>
-          )}
-        </button>
-        
-        {/* Labels FAB */}
-        <button
-          onClick={() => setIsLabelModalOpen(true)}
-          className="bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white p-4 rounded-full shadow-2xl hover:shadow-3xl transition-all duration-200 transform hover:scale-110"
-          title="Manage Labels"
-        >
-          <Mail className="w-6 h-6" />
-        </button>
+{/* ========== ✅ AI EMAIL COMPOSER FAB WITH SHIMMER ========== */}
+<button
+  
+  onClick={handleOpenAIComposer}
+  className="relative bg-gradient-to-r from-indigo-500 to-purple-600 text-white p-4 rounded-full shadow-2xl transition-all duration-200 transform hover:scale-110 group animate-pulse"
+  title="AI Email Writer"
+>
+  <Sparkles className="w-6 h-6" />
+  
+  {!hasPremiumAccess() && (
+    <span className="absolute -top-1 -right-1 bg-yellow-400 text-yellow-900 text-xs font-bold px-1.5 py-0.5 rounded-full animate-bounce">
+      
+    </span>
+  )}
+  
+  <span className="absolute right-full mr-3 px-3 py-2 bg-gray-800 text-white text-sm rounded-lg whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+    AI Email Writer ✨
+  </span>
+</button>
+       
       </div>
     </div>
 </AppLayout>
@@ -1965,6 +2121,9 @@ const App = () => {
       <Router>
         <Routes>
           <Route path="/auth/callback" element={<AuthCallback />} />
+          <Route path="/privacy" element={<PrivacyPolicy />} />
+          <Route path="/terms" element={<TermsOfService />} />
+          <Route path="/contact" element={<Contact />} />
           <Route path="*" element={<GmailCleanupTool />} />
         </Routes>
       </Router>

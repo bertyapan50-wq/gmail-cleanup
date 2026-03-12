@@ -65,7 +65,7 @@ export default function SubscriptionSettings({ user }) {
   const handleUpgrade = async (tier, cycle) => {
     setProcessing(true);
     try {
-      const response = await fetch(`${process.env.REACT_APP_API_URL}/api/subscription/paymongo/create-checkout`, {
+      const response = await fetch(`${process.env.REACT_APP_API_URL}/api/lemonsqueezy/create-checkout`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -215,6 +215,7 @@ export default function SubscriptionSettings({ user }) {
         'Advanced AI insights',
         'Smart cleanup patterns',
          'Auto Planner - Smart scheduling',
+        'AI Email Writer ✨',
         'Follow-up manager',
         'Bulk email operations',
         'Email analytics',
@@ -544,7 +545,7 @@ export default function SubscriptionSettings({ user }) {
             <h3 className="font-semibold text-blue-900 mb-2">Subscription Benefits</h3>
             <ul className="text-sm text-blue-800 space-y-1">
               <li>• Cancel anytime - no long-term commitment</li>
-              <li>• All payments are secure and encrypted via PayMongo</li>
+              <li>• 'All payments are secure and encrypted via Lemon Squeezy'</li>
               <li>• Instant access to premium features upon upgrade</li>
               <li>• 30-day money-back guarantee on all plans</li>
               <li>• Save 20% with annual billing</li>Referral credits (₱20/signup)

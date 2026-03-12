@@ -28,31 +28,48 @@ export default function ProfileView({ user: initialUser }) {
   }, []);
 
   const fetchProfile = async () => {
-    try {
-      setLoading(true);
-      const response = await fetch('/api/user/profile', {
-        credentials: 'include'
-      });
-      const data = await response.json();
+  try {
+    setLoading(true);
+    
+    const API_URL = process.env.REACT_APP_API_URL || 'https://email-cleanup-saas-v2-2.onrender.com';
+    console.log('🔍 API URL being used:', API_URL);
+    
+    const response = await fetch(`${API_URL}/api/user/profile`, {
+      credentials: 'include'
+    });
+    const data = await response.json();
+    
+    console.log('📥 Profile data:', data);
+    
+    if (data.user) {
+      let profilePicture = data.user.profilePicture;
       
-      if (data.user) {
-        setUser(data.user);
-        setFormData({
-          name: data.user.name || '',
-          bio: data.user.bio || '',
-          company: data.user.company || '',
-          jobTitle: data.user.jobTitle || '',
-          location: data.user.location || '',
-          phone: data.user.phone || '',
-          website: data.user.website || ''
-        });
+      console.log('🖼️ Original profile picture:', profilePicture);
+      
+      if (profilePicture && profilePicture.startsWith('/uploads')) {
+        profilePicture = `${API_URL}${profilePicture}`;
       }
-    } catch (error) {
-      console.error('Error fetching profile:', error);
-    } finally {
-      setLoading(false);
+      
+      console.log('🔗 Final profile picture URL:', profilePicture);
+      
+      setUser({ ...data.user, profilePicture });
+      
+      setFormData({
+        name: data.user.name || '',
+        bio: data.user.bio || '',
+        company: data.user.company || '',
+        jobTitle: data.user.jobTitle || '',
+        location: data.user.location || '',
+        phone: data.user.phone || '',
+        website: data.user.website || ''
+      });
     }
-  };
+  } catch (error) {
+    console.error('Error fetching profile:', error);
+  } finally {
+    setLoading(false);
+  }
+};
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -64,7 +81,7 @@ export default function ProfileView({ user: initialUser }) {
       setLoading(true);
       setSaveStatus(null);
       
-      const response = await fetch('/api/user/profile', {
+      const response = await fetch(`${process.env.REACT_APP_API_URL}/api/user/profile`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -103,49 +120,55 @@ export default function ProfileView({ user: initialUser }) {
   };
 
   const handlePhotoUpload = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const file = e.target.files?.[0];
+  if (!file) return;
 
-    if (!file.type.startsWith('image/')) {
-      alert('Please upload an image file');
-      return;
-    }
+  if (!file.type.startsWith('image/')) {
+    alert('Please upload an image file');
+    return;
+  }
 
-    if (file.size > 5 * 1024 * 1024) {
-      alert('Image must be less than 5MB');
-      return;
-    }
+  if (file.size > 5 * 1024 * 1024) {
+    alert('Image must be less than 5MB');
+    return;
+  }
 
-    try {
-      setUploadingPhoto(true);
+  try {
+    setUploadingPhoto(true);
+    
+    const API_URL = process.env.REACT_APP_API_URL || 'https://email-cleanup-saas-v2-2.onrender.com';
+    
+    const formData = new FormData();
+    formData.append('profilePicture', file);
+
+    const response = await fetch(`${API_URL}/api/user/profile-picture`, {
+      method: 'POST',
+      credentials: 'include',
+      body: formData
+    });
+
+    const data = await response.json();
+
+    if (response.ok) {
+      setSaveStatus('success');
       
-      const formData = new FormData();
-      formData.append('profilePicture', file);
-
-      const response = await fetch('/api/user/profile-picture', {
-        method: 'POST',
-        credentials: 'include',
-        body: formData
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        setUser(prev => ({ ...prev, profilePicture: data.profilePictureUrl }));
-      } else {
-        alert(data.message || 'Failed to upload photo');
-      }
-    } catch (error) {
-      console.error('Error uploading photo:', error);
-      alert('Failed to upload photo');
-    } finally {
+      setTimeout(() => {
+        window.location.reload();
+      }, 500);
+    } else {
+      console.error('Upload failed:', data);
+      alert(data.message || 'Failed to upload photo');
       setUploadingPhoto(false);
     }
-  };
-
+  } catch (error) {
+    console.error('Error uploading photo:', error);
+    alert('Failed to upload photo: ' + error.message);
+    setUploadingPhoto(false);
+  }
+};
   const handleRemovePhoto = async () => {
     try {
-      const response = await fetch('/api/user/profile-picture', {
+      const response = await fetch(`${process.env.REACT_APP_API_URL}/api/user/profile-picture`, {
         method: 'DELETE',
         credentials: 'include'
       });
@@ -289,19 +312,25 @@ export default function ProfileView({ user: initialUser }) {
         
         <div className="px-8 pb-8">
           {/* Profile Picture */}
-          <div className="flex items-start gap-6 -mt-16 mb-6">
-            <div className="relative">
-              {user?.profilePicture ? (
-                <img
-                  src={user.profilePicture}
-                  alt={user.name || 'User'}
-                  className="w-32 h-32 rounded-full border-4 border-white object-cover"
-                />
-              ) : (
-                <div className="w-32 h-32 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-full border-4 border-white flex items-center justify-center text-white text-4xl font-bold">
-                  {getInitials(user?.name, user?.email)}
-                </div>
-              )}
+          {/* Profile Picture */}
+<div className="flex items-start gap-6 -mt-16 mb-6">
+  <div className="relative">
+    {user?.profilePicture ? (
+      <img
+        src={user.profilePicture}
+        alt={user.name || 'User'}
+        className="w-32 h-32 rounded-full border-4 border-white object-cover"
+        onError={(e) => {
+          console.error('Image failed to load:', e.target.src);
+          e.target.style.display = 'none';
+        }}
+        onLoad={() => console.log('✅ Image loaded successfully!')}
+      />
+    ) : (
+      <div className="w-32 h-32 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-full border-4 border-white flex items-center justify-center text-white text-4xl font-bold">
+        {getInitials(user?.name, user?.email)}
+      </div>
+    )}
               
               {isEditing && (
                 <div className="absolute bottom-0 right-0 flex gap-1">
