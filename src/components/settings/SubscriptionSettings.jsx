@@ -65,7 +65,9 @@ export default function SubscriptionSettings({ user }) {
   const handleUpgrade = async (tier, cycle) => {
     setProcessing(true);
     try {
-      const response = await fetch(`${process.env.REACT_APP_API_URL}/api/lemonsqueezy/create-checkout`, {
+      const API_BASE = process.env.REACT_APP_API_URL || 'https://email-cleanup-saas-v2-2.onrender.com';
+
+const response = await fetch(`${API_BASE}/api/lemonsqueezy/create-checkout`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',

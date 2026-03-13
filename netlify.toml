@@ -21,7 +21,7 @@
   ## more info on configuring this file: https://ntl.fyi/file-based-build-config
 [[redirects]]
   from = "/api/*"
-  to = "https://email-cleanup-saas-v2-1.onrender.com/api/:splat"
+  to = "https://email-cleanup-saas-v2-production.up.railway.app/api/:splat"
   status = 200
   force = true
 
