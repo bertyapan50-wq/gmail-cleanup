@@ -647,7 +647,7 @@ if (response.status === 403 || response.status === 401) {
                     <select
                       value={cond.field}
                       onChange={(e) => updateCondition(index, 'field', e.target.value)}
-                      className="px-3 py-2 border-2 border-gray-200 rounded-lg focus:border-purple-500 focus:outline-none"
+                      className="px-3 py-2 pr-8 border-2 border-gray-200 rounded-lg focus:border-purple-500 focus:outline-none appearance-none bg-white"
                     >
                       {fieldOptions.map(opt => (
                         <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -656,7 +656,7 @@ if (response.status === 403 || response.status === 401) {
                     <select
                       value={cond.operator}
                       onChange={(e) => updateCondition(index, 'operator', e.target.value)}
-                      className="px-3 py-2 border-2 border-gray-200 rounded-lg focus:border-purple-500 focus:outline-none"
+                     className="px-3 py-2 pr-8 border-2 border-gray-200 rounded-lg focus:border-purple-500 focus:outline-none appearance-none bg-white"
                     >
                       {operatorOptions[cond.field]?.map(op => (
                         <option key={op} value={op}>{op}</option>
@@ -667,7 +667,7 @@ if (response.status === 403 || response.status === 401) {
                       value={cond.value}
                       onChange={(e) => updateCondition(index, 'value', e.target.value)}
                       placeholder="Value"
-                      className="flex-1 px-3 py-2 border-2 border-gray-200 rounded-lg focus:border-purple-500 focus:outline-none"
+                      className="px-3 py-2 pr-8 border-2 border-gray-200 rounded-lg focus:border-purple-500 focus:outline-none appearance-none bg-white"
                     />
                     {newFilter.conditions.length > 1 && (
                       <button
@@ -697,7 +697,7 @@ if (response.status === 403 || response.status === 401) {
                     <select
                       value={action.type}
                       onChange={(e) => updateAction(index, 'type', e.target.value)}
-                      className="px-3 py-2 border-2 border-gray-200 rounded-lg focus:border-purple-500 focus:outline-none"
+                      className="px-3 py-2 pr-8 border-2 border-gray-200 rounded-lg focus:border-purple-500 focus:outline-none appearance-none bg-white"
                     >
                       {actionOptions.map(opt => (
                         <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -708,7 +708,7 @@ if (response.status === 403 || response.status === 401) {
                       value={action.value}
                       onChange={(e) => updateAction(index, 'value', e.target.value)}
                       placeholder="Value (e.g., VIP, Work)"
-                      className="flex-1 px-3 py-2 border-2 border-gray-200 rounded-lg focus:border-purple-500 focus:outline-none"
+                      className="px-3 py-2 pr-8 border-2 border-gray-200 rounded-lg focus:border-purple-500 focus:outline-none appearance-none bg-white"
                     />
                     {newFilter.actions.length > 1 && (
                       <button

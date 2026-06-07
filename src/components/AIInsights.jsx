@@ -6,6 +6,7 @@ const AIInsights = ({ emails, onRefresh }) => {
   const [loading, setLoading] = useState(true);
   const [previewModal, setPreviewModal] = useState(null);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [successMessage, setSuccessMessage] = useState('');
 
   useEffect(() => {
     generateInsights();
@@ -140,7 +141,7 @@ const AIInsights = ({ emails, onRefresh }) => {
       console.log('✅ Response:', data);
 
       if (data.success) {
-        alert(`✅ Successfully processed ${emailIds.length} emails!`);
+        setSuccessMessage(`✅ Successfully processed ${emailIds.length} emails!`);
         setPreviewModal(null);
         // ✅ ADD THIS:
   if (onRefresh) {
@@ -315,6 +316,13 @@ const AIInsights = ({ emails, onRefresh }) => {
           </div>
         </div>
       )}
+  {/* Success Message */}
+      {successMessage && (
+        <div className="bg-green-50 border border-green-200 rounded-xl p-4 flex items-center gap-3 text-green-700">
+          <CheckCircle className="w-5 h-5 flex-shrink-0" />
+          <span className="font-medium">{successMessage}</span>
+        </div>
+      )}
 
       {/* Header */}
       <div className="bg-gradient-to-r from-indigo-500 via-purple-600 to-pink-500 rounded-2xl p-8 text-white shadow-xl">
@@ -346,7 +354,7 @@ const AIInsights = ({ emails, onRefresh }) => {
           </div>
           <div className="mt-4 bg-white bg-opacity-20 rounded-full h-3">
             <div 
-              className="bg-gradient-to-r from-green-400 to-blue-500 h-3 rounded-full transition-all duration-500"
+              className="bg-gradient-to-r from-green-400 to-blue-500 h-3 rounded-full transition-all duration-1000"
               style={{ width: `${insights.score}%` }}
             />
           </div>

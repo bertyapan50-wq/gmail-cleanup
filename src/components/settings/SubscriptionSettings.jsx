@@ -65,7 +65,7 @@ export default function SubscriptionSettings({ user }) {
   const handleUpgrade = async (tier, cycle) => {
     setProcessing(true);
     try {
-      const API_BASE = process.env.REACT_APP_API_URL || 'https://email-cleanup-saas-v2-2.onrender.com';
+      const API_BASE = process.env.REACT_APP_API_URL || 'https://email-cleanup-saas-v2-production.up.railway.app';
 
 const response = await fetch(`${API_BASE}/api/lemonsqueezy/create-checkout`, {
         method: 'POST',
@@ -171,23 +171,28 @@ const response = await fetch(`${API_BASE}/api/lemonsqueezy/create-checkout`, {
     setTimeout(() => setMessage(null), 3000);
   };
 
-  const getTierColor = (tier) => {
-    switch (tier) {
-      case 'pro':
-        return 'from-indigo-500 to-purple-500';
-      default:
-        return 'from-gray-500 to-gray-600';
-    }
-  };
+  const normalizeTier = (tier) => {
+  if (tier === 'premium' || tier === 'enterprise') return 'pro';
+  return tier || 'free';
+};
 
-  const getTierIcon = (tier) => {
-    switch (tier) {
-      case 'pro':
-        return Zap;
-      default:
-        return Shield;
-    }
-  };
+const getTierColor = (tier) => {
+  switch (normalizeTier(tier)) {
+    case 'pro':
+      return 'from-indigo-500 to-purple-500';
+    default:
+      return 'from-gray-500 to-gray-600';
+  }
+};
+
+const getTierIcon = (tier) => {
+  switch (normalizeTier(tier)) {
+    case 'pro':
+      return Zap;
+    default:
+      return Shield;
+  }
+};
 
   // ✅ UPDATED: Only 2 plans (Free & Pro with Monthly/Annual)
   const plans = [
@@ -221,7 +226,8 @@ const response = await fetch(`${API_BASE}/api/lemonsqueezy/create-checkout`, {
         'Follow-up manager',
         'Bulk email operations',
         'Email analytics',
-        'Referral credits (₱20/signup)'
+        'Smart Broadcast',
+'Referral credits (₱20/signup)'
       ],
       icon: Zap,
       popular: true
@@ -277,7 +283,7 @@ const response = await fetch(`${API_BASE}/api/lemonsqueezy/create-checkout`, {
             <div className="flex items-center gap-4">
               {React.createElement(getTierIcon(subscription?.tier), { className: "w-12 h-12" })}
               <div>
-                <h2 className="text-2xl font-bold capitalize">{subscription?.tier || 'Free'} Plan</h2>
+                <h2 className="text-2xl font-bold capitalize">{normalizeTier(subscription?.tier)} Plan</h2>
                 <p className="text-white/80">
                   {subscription?.status === 'active' 
                     ? 'Active subscription' 
@@ -547,10 +553,11 @@ const response = await fetch(`${API_BASE}/api/lemonsqueezy/create-checkout`, {
             <h3 className="font-semibold text-blue-900 mb-2">Subscription Benefits</h3>
             <ul className="text-sm text-blue-800 space-y-1">
               <li>• Cancel anytime - no long-term commitment</li>
-              <li>• 'All payments are secure and encrypted via Lemon Squeezy'</li>
-              <li>• Instant access to premium features upon upgrade</li>
-              <li>• 30-day money-back guarantee on all plans</li>
-              <li>• Save 20% with annual billing</li>Referral credits (₱20/signup)
+              <li>• All payments are secure and encrypted via Lemon Squeezy</li>
+<li>• Instant access to premium features upon upgrade</li>
+<li>• 30-day money-back guarantee on all plans</li>
+<li>• Save 20% with annual billing</li>
+<li>• Referral credits (₱20/signup)</li>
 
             </ul>
           </div>

@@ -1,17 +1,43 @@
 import React, { useState } from 'react';
-import { createPortal } from 'react-dom';
-import AIEmailComposer from './AIEmailComposer';
 import {
-  LayoutDashboard, Zap, FolderOpen, Calendar, Brain, Settings,
-  User, ChevronLeft, ChevronRight, Mail, Inbox, Archive, Send,
-  FileEdit, Filter, Sliders, Link2, Gift, Activity, Crown,
-  Sparkles, AlertOctagon, Trash2, ChevronDown
-} from 'lucide-react';
+  MessageSquare,
+  Bot,
+  Inbox,
+  Archive,
+  Send,
+  FileEdit,
+  AlertOctagon,
+  Trash2,
+  Zap,
+  Brain,
+  Sparkles,
+  Filter,
+  Calendar,
+  Mail,
+  FolderOpen,
+  Settings,
+  Sliders,
+  Link2,
+  Crown,
+  User,
+  Gift,
+  Activity,
+  ChevronRight,
+  ChevronLeft,
+  ChevronDown,
+} from "lucide-react";
 
-const Sidebar = ({ currentView = 'inbox', setCurrentView, onOpenLabels, onOpenFollowUps, badges = {}, onMobileClose }) => {
+
+const Sidebar = ({ currentView = 'ai-assistant', setCurrentView, onOpenLabels, onOpenFollowUps, onOpenAIComposer, badges = {}, onMobileClose }) => {
   const [isCollapsed, setIsCollapsed] = useState(false);
-  const [showAIComposer, setShowAIComposer] = useState(false);
-  const [expandedSections, setExpandedSections] = useState({ EMAIL: true, 'AI TOOLS': true, ORGANIZE: true, SETTINGS: false, ACCOUNT: false });
+  const [expandedSections, setExpandedSections] = useState({
+    MANAGE: true,
+    EMAIL: true,
+    'AI TOOLS': true,
+    ORGANIZE: true,
+    SETTINGS: false,
+    ACCOUNT: false
+  });
 
   const toggleSection = (title) => {
     setExpandedSections(prev => ({ ...prev, [title]: !prev[title] }));
@@ -19,9 +45,16 @@ const Sidebar = ({ currentView = 'inbox', setCurrentView, onOpenLabels, onOpenFo
 
   const menuSections = [
     {
+      title: 'MANAGE',
+      items: [
+        { id: 'ai-assistant', label: 'Chat', icon: MessageSquare },
+        { id: 'assistant', label: 'Assistant', icon: Bot },
+      ]
+    },
+    {
       title: 'EMAIL',
       items: [
-        { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+        
         { id: 'inbox', label: 'Inbox', icon: Inbox, badge: badges.unread || 0 },
         { id: 'archive', label: 'Archive', icon: Archive },
         { id: 'sent', label: 'Sent', icon: Send },
@@ -33,12 +66,12 @@ const Sidebar = ({ currentView = 'inbox', setCurrentView, onOpenLabels, onOpenFo
     {
       title: 'AI TOOLS',
       items: [
-        { id: 'suggestions', label: 'Suggestions', icon: Zap, badge: badges.suggestions || 0, pro: true },
+        { id: 'suggestions', label: 'Suggestions', icon: Zap, badge: badges.suggestions || 0 },
         { id: 'insights', label: 'AI Insights', icon: Brain, pro: true },
         { id: 'smart-cleanup', label: 'Smart Cleanup', icon: Sparkles, badge: badges.smartCleanup || 0, pro: true },
         { id: 'smart-filters', label: 'Smart Filters', icon: Filter },
         { id: 'auto-planner', label: 'Auto Planner', icon: Calendar, pro: true },
-        { id: 'ai-email-writer', label: 'AI Email Writer', icon: Mail, pro: true, action: () => setShowAIComposer(true) },
+        { id: 'ai-email-writer', label: 'AI Email Writer', icon: Mail, pro: true, action: onOpenAIComposer },
         { id: 'smart-broadcast', label: 'Smart Broadcast', icon: Send, pro: true },
       ]
     },
@@ -90,13 +123,11 @@ const Sidebar = ({ currentView = 'inbox', setCurrentView, onOpenLabels, onOpenFo
       fontFamily: "'DM Sans', sans-serif",
       overflowX: 'hidden',
     }}>
-
       {/* Brand */}
       <button
-        onClick={() => { setCurrentView('dashboard'); if (onMobileClose) onMobileClose(); }}
+        onClick={() => { setCurrentView('ai-assistant'); if (onMobileClose) onMobileClose(); }}
         style={{
           padding: isCollapsed ? '20px 0' : '20px 20px',
-          borderBottom: '1px solid #f1f5f9',
           display: 'flex', alignItems: 'center', gap: 10,
           background: 'none', border: 'none', borderBottom: '1px solid #f1f5f9',
           cursor: 'pointer', width: '100%',
@@ -112,7 +143,7 @@ const Sidebar = ({ currentView = 'inbox', setCurrentView, onOpenLabels, onOpenFo
         </div>
         {!isCollapsed && (
           <div style={{ textAlign: 'left', overflow: 'hidden' }}>
-            <div style={{ fontWeight: 700, fontSize: 14, color: '#0f172a', whiteSpace: 'nowrap' }}>InboxDetox</div>
+            <div style={{ fontWeight: 700, fontSize: 14, color: '#0f172a', whiteSpace: 'nowrap' }}>Zentrox</div>
             <div style={{ fontSize: 11, color: '#94a3b8', fontWeight: 500 }}>Smart Cleanup</div>
           </div>
         )}
@@ -137,8 +168,6 @@ const Sidebar = ({ currentView = 'inbox', setCurrentView, onOpenLabels, onOpenFo
       <nav style={{ flex: 1, overflowY: 'auto', padding: '12px 0', scrollbarWidth: 'thin', scrollbarColor: '#e2e8f0 transparent' }}>
         {menuSections.map((section, idx) => (
           <div key={idx} style={{ marginBottom: 4 }}>
-
-            {/* Section header */}
             {!isCollapsed && (
               <button
                 onClick={() => toggleSection(section.title)}
@@ -151,8 +180,7 @@ const Sidebar = ({ currentView = 'inbox', setCurrentView, onOpenLabels, onOpenFo
                   {section.title}
                 </span>
                 <ChevronDown
-                  size={12}
-                  color="#cbd5e1"
+                  size={12} color="#cbd5e1"
                   style={{ transform: expandedSections[section.title] ? 'rotate(0deg)' : 'rotate(-90deg)', transition: 'transform 0.2s' }}
                 />
               </button>
@@ -162,7 +190,6 @@ const Sidebar = ({ currentView = 'inbox', setCurrentView, onOpenLabels, onOpenFo
               <div style={{ margin: '8px auto', width: 28, height: 1, background: '#f1f5f9' }} />
             )}
 
-            {/* Items */}
             {(expandedSections[section.title] || isCollapsed) && (
               <div style={{ padding: '0 8px' }}>
                 {section.items.map((item) => {
@@ -176,32 +203,17 @@ const Sidebar = ({ currentView = 'inbox', setCurrentView, onOpenLabels, onOpenFo
                       onClick={() => handleItemClick(item)}
                       title={isCollapsed ? item.label : ''}
                       style={{
-                        width: '100%',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 10,
+                        width: '100%', display: 'flex', alignItems: 'center', gap: 10,
                         padding: isCollapsed ? '9px 0' : '8px 10px',
                         justifyContent: isCollapsed ? 'center' : 'flex-start',
-                        borderRadius: 10,
-                        border: 'none',
-                        cursor: 'pointer',
-                        marginBottom: 2,
+                        borderRadius: 10, border: 'none', cursor: 'pointer', marginBottom: 2,
                         transition: 'all 0.15s',
-                        background: isUpgrade
-                          ? '#111827'
-                          : isActive
-                          ? '#f1f5f9'
-                          : 'transparent',
+                        background: isUpgrade ? '#111827' : isActive ? '#f1f5f9' : 'transparent',
                         position: 'relative',
                       }}
-                      onMouseOver={e => {
-                        if (!isActive && !isUpgrade) e.currentTarget.style.background = '#f8fafc';
-                      }}
-                      onMouseOut={e => {
-                        if (!isActive && !isUpgrade) e.currentTarget.style.background = 'transparent';
-                      }}
+                      onMouseOver={e => { if (!isActive && !isUpgrade) e.currentTarget.style.background = '#f8fafc'; }}
+                      onMouseOut={e => { if (!isActive && !isUpgrade) e.currentTarget.style.background = 'transparent'; }}
                     >
-                      {/* Icon */}
                       <div style={{ position: 'relative', flexShrink: 0 }}>
                         <Icon
                           size={17}
@@ -213,7 +225,6 @@ const Sidebar = ({ currentView = 'inbox', setCurrentView, onOpenLabels, onOpenFo
                             '#94a3b8'
                           }
                         />
-                        {/* Badge dot on icon (collapsed) */}
                         {item.badge > 0 && isCollapsed && (
                           <span style={{
                             position: 'absolute', top: -4, right: -4,
@@ -224,7 +235,6 @@ const Sidebar = ({ currentView = 'inbox', setCurrentView, onOpenLabels, onOpenFo
                         )}
                       </div>
 
-                      {/* Label + extras */}
                       {!isCollapsed && (
                         <>
                           <span style={{
@@ -234,29 +244,20 @@ const Sidebar = ({ currentView = 'inbox', setCurrentView, onOpenLabels, onOpenFo
                           }}>
                             {item.label}
                           </span>
-
-                          {/* Upgrade badge */}
                           {isUpgrade && (
-                            <span style={{
-                              fontSize: 10, fontWeight: 700, background: '#fde68a', color: '#92400e',
-                              padding: '2px 7px', borderRadius: 100, letterSpacing: '0.03em'
-                            }}>UPGRADE</span>
+                            <span style={{ fontSize: 10, fontWeight: 700, background: '#fde68a', color: '#92400e', padding: '2px 7px', borderRadius: 100 }}>
+                              UPGRADE
+                            </span>
                           )}
-
-                          {/* Pro badge */}
                           {item.pro && !isUpgrade && (
-                            <span style={{
-                              fontSize: 9, fontWeight: 700, background: '#eff6ff', color: '#3b82f6',
-                              padding: '2px 6px', borderRadius: 100, letterSpacing: '0.03em', textTransform: 'uppercase'
-                            }}>Pro</span>
+                            <span style={{ fontSize: 9, fontWeight: 700, background: '#eff6ff', color: '#3b82f6', padding: '2px 6px', borderRadius: 100, textTransform: 'uppercase' }}>
+                              Pro
+                            </span>
                           )}
-
-                          {/* Count badge */}
                           {item.badge > 0 && !isUpgrade && (
                             <span style={{
                               fontSize: 11, fontWeight: 700, minWidth: 20, height: 20,
-                              borderRadius: 100, display: 'flex', alignItems: 'center', justifyContent: 'center',
-                              padding: '0 5px',
+                              borderRadius: 100, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 5px',
                               background: item.danger ? '#fee2e2' : item.warn ? '#fef3c7' : '#eff6ff',
                               color: item.danger ? '#ef4444' : item.warn ? '#d97706' : '#3b82f6',
                             }}>
@@ -277,10 +278,7 @@ const Sidebar = ({ currentView = 'inbox', setCurrentView, onOpenLabels, onOpenFo
       {/* Footer tip */}
       {!isCollapsed && (
         <div style={{ padding: '12px 12px 20px', borderTop: '1px solid #f1f5f9' }}>
-          <div style={{
-            background: '#f8fafc', borderRadius: 12, padding: '12px 14px',
-            border: '1px solid #f1f5f9',
-          }}>
+          <div style={{ background: '#f8fafc', borderRadius: 12, padding: '12px 14px', border: '1px solid #f1f5f9' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 5 }}>
               <Sparkles size={12} color="#f59e0b" />
               <span style={{ fontSize: 11, fontWeight: 700, color: '#374151' }}>Pro Tip</span>
@@ -290,17 +288,6 @@ const Sidebar = ({ currentView = 'inbox', setCurrentView, onOpenLabels, onOpenFo
             </p>
           </div>
         </div>
-      )}
-
-      {createPortal(
-        <AIEmailComposer
-          isOpen={showAIComposer}
-          onClose={() => setShowAIComposer(false)}
-          onInsert={(email) => {
-            console.log('Generated email:', email);
-          }}
-        />,
-        document.body
       )}
     </div>
   );

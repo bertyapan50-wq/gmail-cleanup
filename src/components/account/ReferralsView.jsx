@@ -32,7 +32,8 @@ const ReferralsView = () => {
   const loadReferralData = async () => {
     try {
       // ✅ FIXED: Use credentials include (cookies) instead of Bearer token
-      const response = await fetch(`${process.env.REACT_APP_API_URL}/api/referral/info`, {
+      const API_BASE = process.env.REACT_APP_API_URL || 'https://email-cleanup-saas-v2-production.up.railway.app';
+const response = await fetch(`${API_BASE}/api/referral/info`, {
         method: 'GET',
         credentials: 'include',
         headers: {
@@ -46,7 +47,7 @@ const ReferralsView = () => {
         // ✅ Map the response data correctly
         const formattedData = {
   referralCode: data.referralCode,
-  referralLink: `${window.location.origin}/?ref=${data.referralCode}`, // ✅ USE DYNAMIC CODE
+  referralLink: `${window.location.origin.replace(/\/+$/, '')}/signup?ref=${data.referralCode}`, // ✅ USE DYNAMIC CODE
   stats: data.stats,
   rewards: {
     monthsFree: Math.floor(data.stats.activeReferrals / 3),
@@ -77,7 +78,7 @@ const ReferralsView = () => {
   const demoCode = Math.random().toString(36).substring(2, 8).toUpperCase();
   const demoData = {
     referralCode: demoCode,
-    referralLink: `${window.location.origin}/?ref=${demoCode}`, // ✅ FIXED
+    referralLink: `${window.location.origin}/signup?ref=${demoCode}`, // ✅ FIXED
     stats: {
       totalReferrals: 0,
       activeReferrals: 0,
@@ -107,8 +108,9 @@ const ReferralsView = () => {
   const shareReferral = () => {
     if (navigator.share && referralData) {
       navigator.share({
-        title: 'Join me on InboxIQ!',
-        text: `Use my referral code ${referralData.referralCode} to get started with InboxIQ!`,
+        // ✅ FIXED
+title: 'Join me on Zentrox!',
+text: `Use my referral code ${referralData.referralCode} to get started with Zentrox!`,
         url: referralData.referralLink
       }).catch(err => console.log('Error sharing:', err));
     } else {
@@ -173,13 +175,19 @@ const ReferralsView = () => {
       )}
 
       <div className="flex justify-between items-start">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900">Referral Program</h1>
-          <p className="mt-2 text-gray-600">
-            Share InboxIQ with friends and earn amazing rewards!
-          </p>
-        </div>
-      </div>
+  <div>
+    <h1 className="text-3xl font-bold text-gray-900">Referral Program</h1>
+    <p className="mt-2 text-gray-600">
+      Share Zentrox with friends and earn amazing rewards!
+    </p>
+  </div>
+  <button
+    onClick={loadReferralData}
+    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all text-sm font-medium"
+  >
+    🔄 Refresh
+  </button>
+</div>
 
       {referralData.rewards && (
         <div className="bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50 rounded-2xl shadow-xl p-6 border border-purple-100">
@@ -189,22 +197,22 @@ const ReferralsView = () => {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="bg-white/80 backdrop-blur rounded-xl p-4 border border-purple-200">
-              <p className="text-sm text-purple-600 font-medium">Months Free</p>
-              <p className="text-3xl font-bold text-purple-900">{referralData.rewards.monthsFree}</p>
-              <p className="text-xs text-gray-500 mt-1">Every 3 referrals</p>
-            </div>
-            <div className="bg-white/80 backdrop-blur rounded-xl p-4 border border-pink-200">
-              <p className="text-sm text-pink-600 font-medium">Years Free</p>
-              <p className="text-3xl font-bold text-pink-900">{referralData.rewards.yearsFree}</p>
-              <p className="text-xs text-gray-500 mt-1">Every 10 referrals</p>
-            </div>
-            <div className="bg-white/80 backdrop-blur rounded-xl p-4 border border-orange-200">
-              <p className="text-sm text-orange-600 font-medium">Lifetime Premium</p>
-              <p className="text-3xl font-bold text-orange-900">
-                {referralData.rewards.lifetimePremium ? '✓' : '—'}
-              </p>
-              <p className="text-xs text-gray-500 mt-1">At 25 referrals</p>
-            </div>
+  <p className="text-sm text-purple-600 font-medium">Credits Earned</p>
+  <p className="text-3xl font-bold text-purple-900">
+    ₱{(referralData.stats.earnedRewards / 100).toFixed(0)}
+  </p>
+  <p className="text-xs text-gray-500 mt-1">₱20 per referral</p>
+</div>
+<div className="bg-white/80 backdrop-blur rounded-xl p-4 border border-pink-200">
+  <p className="text-sm text-pink-600 font-medium">Active Referrals</p>
+  <p className="text-3xl font-bold text-pink-900">{referralData.stats.activeReferrals}</p>
+  <p className="text-xs text-gray-500 mt-1">Subscribed users</p>
+</div>
+<div className="bg-white/80 backdrop-blur rounded-xl p-4 border border-orange-200">
+  <p className="text-sm text-orange-600 font-medium">Max Credits/Year</p>
+  <p className="text-3xl font-bold text-orange-900">₱1,000</p>
+  <p className="text-xs text-gray-500 mt-1">50 referrals max</p>
+</div>
           </div>
         </div>
       )}
@@ -245,7 +253,7 @@ const ReferralsView = () => {
             <div>
               <p className="text-sm text-purple-600 font-medium">Value Earned</p>
               <p className="text-2xl font-bold text-purple-900">
-                ${(referralData.stats.earnedRewards / 100).toFixed(0)}
+                ₱{(referralData.stats.earnedRewards / 100).toFixed(0)}
               </p>
             </div>
             <DollarSign className="w-8 h-8 text-purple-600" />
@@ -339,7 +347,7 @@ const ReferralsView = () => {
               <div>
                 <p className="text-sm font-semibold text-gray-800 mb-1">How it works</p>
                 <p className="text-sm text-gray-600 leading-relaxed">
-                  Share your referral link with friends. When they sign up and subscribe, you earn $2 per referral (max $50/year).
+                  Share your referral link with friends. When they sign up and subscribe, you earn ₱20 per referral (max ₱1,000/year).
                 </p>
               </div>
             </div>

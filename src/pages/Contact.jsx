@@ -61,7 +61,7 @@ export default function Contact() {
           <div style={{ width: 30, height: 30, borderRadius: 7, background: '#111827', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <Mail size={15} color="white" />
           </div>
-          <span style={{ fontWeight: 700, fontSize: 15, color: '#0f172a' }}>InboxDetox</span>
+          <span style={{ fontWeight: 700, fontSize: 15, color: '#0f172a' }}>Zentrox</span>
         </div>
         <a href="/" style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, color: '#6b7280', textDecoration: 'none', fontWeight: 500 }}>
           <ArrowLeft size={15} /> Back to Home
@@ -90,7 +90,7 @@ export default function Contact() {
 
         {/* General Support */}
         <h2 style={{ fontSize: 20, fontWeight: 700, color: '#0f172a', margin: '0 0 16px' }}>General Support</h2>
-        <p>For questions about your account, billing, or how InboxDetox works, email us directly:</p>
+        <p>For questions about your account, billing, or how Zentrox works, email us directly:</p>
 
         <div className="contact-card" style={{ marginBottom: 16 }}>
           <div style={{ width: 42, height: 42, borderRadius: 10, background: '#eff6ff', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
@@ -98,13 +98,13 @@ export default function Contact() {
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
             <p style={{ fontWeight: 600, color: '#0f172a', margin: '0 0 2px', fontSize: 14 }}>Support</p>
-            <a href="mailto:support@inboxdetox.app" className="policy-link" style={{ fontSize: 15 }}>
-              support@inboxdetox.app
+            <a href="mailto:zntroxai@gmail.com" className="policy-link" style={{ fontSize: 15 }}>
+              zntroxai@gmail.com
             </a>
           </div>
           <button
             className={`copy-btn ${copied === 'support' ? 'copied' : ''}`}
-            onClick={() => { navigator.clipboard.writeText('support@inboxdetox.app'); setCopied('support'); setTimeout(() => setCopied(false), 2000); }}
+            onClick={() => { navigator.clipboard.writeText('zntroxai@gmail.com'); setCopied('support'); setTimeout(() => setCopied(false), 2000); }}
           >
             {copied === 'support' ? '✓ Copied' : 'Copy'}
           </button>
@@ -120,13 +120,13 @@ export default function Contact() {
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
             <p style={{ fontWeight: 600, color: '#0f172a', margin: '0 0 2px', fontSize: 14 }}>Privacy</p>
-            <a href="mailto:privacy@inboxdetox.app" className="policy-link" style={{ fontSize: 15 }}>
-              privacy@inboxdetox.app
+            <a href="mailto:privacy@zentrox.app" className="policy-link" style={{ fontSize: 15 }}>
+              privacy@zentrox.app
             </a>
           </div>
           <button
             className={`copy-btn ${copied === 'privacy' ? 'copied' : ''}`}
-            onClick={() => { navigator.clipboard.writeText('privacy@inboxdetox.app'); setCopied('privacy'); setTimeout(() => setCopied(false), 2000); }}
+            onClick={() => { navigator.clipboard.writeText('privacy@zentrox.app'); setCopied('privacy'); setTimeout(() => setCopied(false), 2000); }}
           >
             {copied === 'privacy' ? '✓ Copied' : 'Copy'}
           </button>
@@ -137,8 +137,9 @@ export default function Contact() {
         <p>To help us resolve your issue faster, please include:</p>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 12 }}>
           {[
-            'The Gmail address connected to your InboxDetox account',
+            'The Gmail address connected to your Zentrox account',
             'A brief description of your issue or question',
+
             'Any error messages you encountered (screenshot is helpful)',
             'Your subscription type (Free or Pro)',
           ].map((item, i) => (

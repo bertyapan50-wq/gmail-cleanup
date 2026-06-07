@@ -14,7 +14,12 @@ export default function SignInPage({ onLogin }) {
     if (onLogin) {
       onLogin();
     } else {
-      window.location.href = `${process.env.REACT_APP_API_URL}/api/auth/google`;
+      const urlParams = new URLSearchParams(window.location.search);
+      const refCode = urlParams.get('ref');
+      const authUrl = refCode 
+        ? `${process.env.REACT_APP_API_URL}/api/auth/google?ref=${refCode}`
+        : `${process.env.REACT_APP_API_URL}/api/auth/google`;
+      window.location.href = authUrl;
     }
   };
 
@@ -99,7 +104,7 @@ export default function SignInPage({ onLogin }) {
           <div style={{ width: 30, height: 30, borderRadius: 7, background: '#111827', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <Mail size={15} color="white" />
           </div>
-          <span style={{ fontWeight: 700, fontSize: 15, color: '#0f172a', letterSpacing: '-0.3px' }}>InboxDetox</span>
+          <span style={{ fontWeight: 700, fontSize: 15, color: '#0f172a', letterSpacing: '-0.3px' }}>Zentrox</span>
         </div>
       </nav>
 
@@ -145,7 +150,7 @@ export default function SignInPage({ onLogin }) {
               </p>
 
               <p style={{ fontSize: 11, color: '#b0bac4', textAlign: 'center', lineHeight: 1.6, marginTop: 12, padding: '0 8px' }}>
-                InboxDetox's use and transfer of information received from Google APIs to any other app will adhere to{' '}
+                Zentrox use and transfer of information received from Google APIs to any other app will adhere to{' '}
                 <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer" className="signin-link" style={{ fontSize: 11 }}>
                   Google API Services User Data Policy
                 </a>
@@ -182,7 +187,7 @@ export default function SignInPage({ onLogin }) {
                   Sign in
                 </h2>
                 <p style={{ fontSize: 14, color: '#6b7280' }}>
-                  InboxDetox needs access to your Gmail account
+                  Zentrox needs access to your Gmail account
                 </p>
               </div>
 
@@ -191,7 +196,7 @@ export default function SignInPage({ onLogin }) {
                 <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', marginBottom: 16 }}>
                   <Shield size={16} color="#6b7280" style={{ marginTop: 2, flexShrink: 0 }} />
                   <p style={{ fontSize: 13, color: '#374151', lineHeight: 1.6 }}>
-                    <strong>InboxDetox's</strong> use and transfer of information received from Google APIs to any other app will adhere to{' '}
+                    <strong>Zentrox</strong> use and transfer of information received from Google APIs to any other app will adhere to{' '}
                     <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer" className="signin-link" style={{ fontSize: 13, display: 'inline-flex', alignItems: 'center', gap: 3 }}>
                       Google API Services User Data Policy <ExternalLink size={11} />
                     </a>

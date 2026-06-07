@@ -22,7 +22,7 @@ export default function TermsOfService() {
           <div style={{ width: 30, height: 30, borderRadius: 7, background: '#111827', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <Mail size={15} color="white" />
           </div>
-          <span style={{ fontWeight: 700, fontSize: 15, color: '#0f172a' }}>InboxDetox</span>
+          <span style={{ fontWeight: 700, fontSize: 15, color: '#0f172a' }}>Zentrox</span>
         </div>
         <a href="/" style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, color: '#6b7280', textDecoration: 'none', fontWeight: 500 }}>
           <ArrowLeft size={15} /> Back to Home
@@ -41,13 +41,13 @@ export default function TermsOfService() {
       {/* Content */}
       <div style={{ maxWidth: 760, margin: '0 auto', padding: '60px 24px' }}>
 
-        <p>Welcome to InboxDetox. By accessing or using our service, you agree to be bound by these Terms of Service. Please read them carefully before using the platform.</p>
+        <p>Welcome to Zentrox. By accessing or using our service, you agree to be bound by these Terms of Service. Please read them carefully before using the platform.</p>
 
         <h2>1. Acceptance of Terms</h2>
-        <p>By creating an account or using InboxDetox, you agree to these Terms of Service and our <a href="/privacy" className="policy-link">Privacy Policy</a>. If you do not agree, please do not use our service.</p>
+        <p>By creating an account or using Zentrox, you agree to these Terms of Service and our <a href="/privacy" className="policy-link">Privacy Policy</a>. If you do not agree, please do not use our service.</p>
 
         <h2>2. Description of Service</h2>
-        <p>InboxDetox is an AI-powered Gmail inbox management tool that helps users clean, organize, and manage their email. Our service includes:</p>
+        <p>Zentrox is an AI-powered Gmail inbox management tool that helps users clean, organize, and manage their email. Our service includes:</p>
         <ul>
           <li>AI-powered email categorization and cleanup suggestions</li>
           <li>Bulk archive and delete operations</li>
@@ -57,7 +57,7 @@ export default function TermsOfService() {
         </ul>
 
         <h2>3. Account Registration</h2>
-        <p>To use InboxDetox, you must sign in with a valid Google account. You are responsible for:</p>
+        <p>To use Zentrox, you must sign in with a valid Google account. You are responsible for:</p>
         <ul>
           <li>Maintaining the security of your account</li>
           <li>All activities that occur under your account</li>
@@ -84,7 +84,7 @@ export default function TermsOfService() {
         <p>Subscriptions are billed monthly or annually. You may cancel at any time. Refunds are not provided for partial billing periods unless required by applicable law.</p>
 
         <h2>5. Acceptable Use</h2>
-        <p>You agree not to use InboxDetox to:</p>
+        <p>You agree not to use Zentrox to:</p>
         <ul>
           <li>Violate any applicable laws or regulations</li>
           <li>Access other users' accounts without authorization</li>
@@ -94,7 +94,7 @@ export default function TermsOfService() {
         </ul>
 
         <h2>6. Gmail Access & Permissions</h2>
-        <p>InboxDetox requires access to your Gmail account to function. By connecting your account, you authorize InboxDetox to:</p>
+        <p>Zentrox requires access to your Gmail account to function. By connecting your account, you authorize Zentrox to:</p>
         <ul>
           <li>Read email metadata (sender, subject, date, labels)</li>
           <li>Archive and delete emails on your behalf when you approve</li>
@@ -106,7 +106,7 @@ export default function TermsOfService() {
         <p>Your privacy is important to us. Please review our <a href="/privacy" className="policy-link">Privacy Policy</a> to understand how we collect, use, and protect your information. We comply with the Google API Services User Data Policy and Limited Use requirements.</p>
 
         <h2>8. Disclaimer of Warranties</h2>
-        <p>InboxDetox is provided "as is" without warranties of any kind. We do not guarantee that:</p>
+        <p>Zentrox is provided "as is" without warranties of any kind. We do not guarantee that:</p>
         <ul>
           <li>The service will be uninterrupted or error-free</li>
           <li>AI suggestions will be 100% accurate</li>
@@ -115,10 +115,10 @@ export default function TermsOfService() {
         <p><strong>Always review AI suggestions before applying bulk actions. Deleted emails can be recovered from Gmail Trash within 30 days.</strong></p>
 
         <h2>9. Limitation of Liability</h2>
-        <p>To the maximum extent permitted by law, InboxDetox shall not be liable for any indirect, incidental, special, or consequential damages arising from your use of the service, including accidental deletion of emails.</p>
+        <p>To the maximum extent permitted by law, Zentrox shall not be liable for any indirect, incidental, special, or consequential damages arising from your use of the service, including accidental deletion of emails.</p>
 
         <h2>10. Termination</h2>
-        <p>We may suspend or terminate your account if you violate these Terms. You may delete your account at any time by contacting us at <a href="mailto:support@inboxdetox.app" className="policy-link">support@inboxdetox.app</a>.</p>
+        <p>We may suspend or terminate your account if you violate these Terms. You may delete your account at any time by contacting us at <a href="mailto:zntroxai@gmail.com" className="policy-link">zntroxai@gmail.com</a>.</p>
 
         <h2>11. Changes to Terms</h2>
         <p>We may update these Terms from time to time. We will notify you of significant changes via email or in-app notification. Continued use of the service after changes constitutes acceptance.</p>
@@ -129,15 +129,15 @@ export default function TermsOfService() {
         <h2>13. Contact Us</h2>
         <p>For questions about these Terms, contact us:</p>
         <ul>
-          <li>Email: <a href="mailto:support@inboxdetox.app" className="policy-link">support@inboxdetox.app</a></li>
-          <li>Website: <a href="https://inboxdetox.netlify.app" className="policy-link">https://inboxdetox.netlify.app</a></li>
+          <li>Email: <a href="mailto:zntroxai@gmail.com" className="policy-link">zntroxai@gmail.com</a></li>
+          <li>Website: <a href="https://zentrox-ai.netlify.app" className="policy-link">https://zentrox-ai.netlify.app</a></li>
         </ul>
 
         {/* Footer links */}
         <div style={{ marginTop: 60, paddingTop: 32, borderTop: '1px solid #e5e7eb', display: 'flex', gap: 24, flexWrap: 'wrap' }}>
           <a href="/privacy" className="policy-link" style={{ fontSize: 14 }}>Privacy Policy</a>
           <a href="/" className="policy-link" style={{ fontSize: 14 }}>Home</a>
-          <a href="mailto:support@inboxdetox.app" className="policy-link" style={{ fontSize: 14 }}>Contact</a>
+          <a href="mailto:zntroxai@gmail.com" className="policy-link" style={{ fontSize: 14 }}>Contact</a>
         </div>
       </div>
     </div>

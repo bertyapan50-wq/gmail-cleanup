@@ -22,7 +22,7 @@ export default function PrivacyPolicy() {
           <div style={{ width: 30, height: 30, borderRadius: 7, background: '#111827', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <Mail size={15} color="white" />
           </div>
-          <span style={{ fontWeight: 700, fontSize: 15, color: '#0f172a' }}>InboxDetox</span>
+          <span style={{ fontWeight: 700, fontSize: 15, color: '#0f172a' }}>Zentrox</span>
         </div>
         <a href="/" style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, color: '#6b7280', textDecoration: 'none', fontWeight: 500 }}>
           <ArrowLeft size={15} /> Back to Home
@@ -43,12 +43,12 @@ export default function PrivacyPolicy() {
         
         <div style={{ background: '#eff6ff', border: '1px solid #dbeafe', borderRadius: 12, padding: '20px 24px', marginBottom: 40 }}>
           <p style={{ color: '#1d4ed8', margin: 0, fontSize: 14, fontWeight: 500 }}>
-            🔒 <strong>Summary:</strong> InboxDetox only accesses your Gmail metadata (sender, subject, date). We never read, store, or share your email content. You can revoke access anytime.
+            🔒 <strong>Summary:</strong> Zentrox only accesses your Gmail metadata (sender, subject, date). We never read, store, or share your email content. You can revoke access anytime.
           </p>
         </div>
 
         <h2>1. Information We Collect</h2>
-        <p>When you connect your Gmail account to InboxDetox, we access the following information through Google's OAuth 2.0 API:</p>
+        <p>When you connect your Gmail account to Zentrox, we access the following information through Google's OAuth 2.0 API:</p>
         <ul>
           <li>Email metadata: sender address, subject line, date received, and labels</li>
           <li>Your Google account name and email address</li>
@@ -57,7 +57,7 @@ export default function PrivacyPolicy() {
         <p><strong>We do NOT access, read, or store the body/content of your emails.</strong></p>
 
         <h2>2. How We Use Your Information</h2>
-        <p>We use your information solely to provide the InboxDetox service:</p>
+        <p>We use your information solely to provide the Zentrox service:</p>
         <ul>
           <li>Analyzing email patterns to generate cleanup suggestions</li>
           <li>Identifying old, unread, or promotional emails</li>
@@ -66,7 +66,7 @@ export default function PrivacyPolicy() {
         </ul>
 
         <h2>3. Google API Data Usage</h2>
-        <p>InboxDetox's use and transfer of information received from Google APIs to any other app will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer" className="policy-link">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+        <p>Zentrox use and transfer of information received from Google APIs to any other app will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer" className="policy-link">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
         <p>Specifically:</p>
         <ul>
           <li>We only request Gmail scopes necessary to provide the service</li>
@@ -94,29 +94,29 @@ export default function PrivacyPolicy() {
         </ul>
 
         <h2>6. Data Retention</h2>
-        <p>We retain your account data as long as your account is active. You may request deletion of your account and all associated data at any time by contacting us at <a href="mailto:privacy@inboxdetox.app" className="policy-link">privacy@inboxdetox.app</a>.</p>
+        <p>We retain your account data as long as your account is active. You may request deletion of your account and all associated data at any time by contacting us at <a href="mailto:privacy@zentrox.app" className="policy-link">privacy@zentrox.app</a>.</p>
 
         <h2>7. Revoking Access</h2>
-        <p>You can revoke InboxDetox's access to your Gmail account at any time by visiting your <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer" className="policy-link">Google Account Permissions</a> page and removing InboxDetox.</p>
+        <p>You can revoke Zentrox access to your Gmail account at any time by visiting your <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer" className="policy-link">Google Account Permissions</a> page and removing Zentrox.</p>
 
         <h2>8. Children's Privacy</h2>
-        <p>InboxDetox is not intended for users under the age of 13. We do not knowingly collect personal information from children under 13.</p>
+        <p>Zentrox is not intended for users under the age of 13. We do not knowingly collect personal information from children under 13.</p>
 
         <h2>9. Changes to This Policy</h2>
-        <p>We may update this Privacy Policy from time to time. We will notify you of any significant changes by email or through the app. Continued use of InboxDetox after changes constitutes acceptance of the new policy.</p>
+        <p>We may update this Privacy Policy from time to time. We will notify you of any significant changes by email or through the app. Continued use of Zentrox after changes constitutes acceptance of the new policy.</p>
 
         <h2>10. Contact Us</h2>
         <p>If you have any questions about this Privacy Policy, please contact us:</p>
         <ul>
-          <li>Email: <a href="mailto:privacy@inboxdetox.app" className="policy-link">privacy@inboxdetox.app</a></li>
-          <li>Website: <a href="https://inboxdetox.netlify.app" className="policy-link">https://inboxdetox.netlify.app</a></li>
+          <li>Email: <a href="mailto:privacy@zentrox.app" className="policy-link">privacy@zentrox.app</a></li>
+          <li>Website: <a href="https://zentrox-ai.netlify.app" className="policy-link">https://zentrox-ai.netlify.app</a></li>
         </ul>
 
         {/* Footer links */}
         <div style={{ marginTop: 60, paddingTop: 32, borderTop: '1px solid #e5e7eb', display: 'flex', gap: 24, flexWrap: 'wrap' }}>
           <a href="/terms" className="policy-link" style={{ fontSize: 14 }}>Terms of Service</a>
           <a href="/" className="policy-link" style={{ fontSize: 14 }}>Home</a>
-          <a href="mailto:privacy@inboxdetox.app" className="policy-link" style={{ fontSize: 14 }}>Contact</a>
+          <a href="mailto:privacy@zentrox.app" className="policy-link" style={{ fontSize: 14 }}>Contact</a>
         </div>
       </div>
     </div>

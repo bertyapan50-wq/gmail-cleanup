@@ -12,6 +12,8 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 // ===== EXISTING COMPONENTS =====
 import SignInPage from './components/SignInPage';
 import LandingPage from './components/LandingPage';
+import AIAssistant from './components/AIAssistant';
+import InboxDetoxAssistant from './components/InboxDetoxAssistant';
 import AIInsights from './components/AIInsights';
 import LabelManager from './components/LabelManager';
 import FollowUpManager from './components/FollowUpManager';
@@ -65,13 +67,16 @@ const api = apiModule.default;
 const GmailCleanupTool = () => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [user, setUser] = useState(null);
-  const [currentView, setCurrentView] = useState('dashboard');
+  const [currentView, setCurrentView] = useState('ai-assistant');
   const [isLoading, setIsLoading] = useState(false);
     const [isLoadingEmails, setIsLoadingEmails] = useState(false);
   const [isLoadingFollowUps, setIsLoadingFollowUps] = useState(false);
   const [hasLoadedInitialData, setHasLoadedInitialData] = useState(false);
   const [showReport, setShowReport] = useState(false);
-  const [reportData, setReportData] = useState({ archived: 0, deleted: 0, unsubscribed: 0 });
+  const [reportData, setReportData] = useState(() => {
+  const saved = localStorage.getItem('cleanupReport');
+  return saved ? JSON.parse(saved) : { archived: 0, deleted: 0, unsubscribed: 0 };
+});
   const [testMode, setTestMode] = useState(false);
   const [testResults, setTestResults] = useState([]);
   const [previewMode, setPreviewMode] = useState(null);
@@ -89,6 +94,8 @@ const [isEmailViewerOpen, setIsEmailViewerOpen] = useState(false);
 const [showSmartCleanupGate, setShowSmartCleanupGate] = useState(false);
 const [isAIComposerOpen, setIsAIComposerOpen] = useState(false);        // ✅ ADD THIS
 const [showAIComposerGate, setShowAIComposerGate] = useState(false);    // ✅ ADD THIS
+
+
   
   // Check authentication on page load
 useEffect(() => {
@@ -127,15 +134,25 @@ useEffect(() => {
     console.log('🔍 API URL:', process.env.REACT_APP_API_URL);
     const token = localStorage.getItem('token');
     
-    const response = await fetch(`${process.env.REACT_APP_API_URL}/api/auth/user`, {
+    const baseUrl = process.env.REACT_APP_API_URL;
+if (!baseUrl) { console.warn('⚠️ REACT_APP_API_URL not set'); return; }
+const response = await fetch(`${baseUrl}/api/auth/user`, {
       credentials: 'include',
       headers: token ? { 'Authorization': `Bearer ${token}` } : {}
     });
-    const data = await response.json();
+    if (!response.ok) return; const data = await response.json();
     
     if (data.success) {
       setIsAuthenticated(true);
       setUser(data.user);
+      
+      // ✅ Auto-apply referral code after login
+      const savedRef = localStorage.getItem('referralCode');
+      if (savedRef) {
+        await applyReferralCode(savedRef, data.user._id);
+        localStorage.removeItem('referralCode');
+      }
+      
       loadRealEmails();
       loadFollowUps();
     }
@@ -339,6 +356,7 @@ const calculateImportanceFromEmail = (email) => {
 // Load real emails from Gmail
 const loadRealEmails = async () => {
   setIsLoading(true);
+  setIsLoadingEmails(true);
   setProcessingAction('Loading all your emails from all categories...');
   
   try {
@@ -383,6 +401,7 @@ const loadRealEmails = async () => {
     alert('Failed to load emails. Please try again.');
   } finally {
     setIsLoading(false);
+    setIsLoadingEmails(false);
     setProcessingAction('');
   }
 };
@@ -466,10 +485,20 @@ const formatFollowUpDate = (dateString) => {
     safetyChecks: true
   });
 
-  const [userPreferences] = useState({
+  const [userPreferences, setUserPreferences] = useState(() => {
+  const saved = localStorage.getItem('userPreferences');
+  if (saved) {
+    const parsed = JSON.parse(saved);
+    return {
+      neverArchive: parsed.neverArchive?.filter(s => s && s.trim()) || ['boss@company.com', 'hr@company.com'],
+      importantKeywords: parsed.importantKeywords?.filter(k => k && k.trim()) || ['urgent', 'important', 'deadline', 'invoice']
+    };
+  }
+  return {
     neverArchive: ['boss@company.com', 'hr@company.com'],
     importantKeywords: ['urgent', 'important', 'deadline', 'invoice']
-  });
+  };
+});
 
   const [aiLearning, setAiLearning] = useState({
     correctSuggestions: 0,
@@ -506,7 +535,7 @@ const formatFollowUpDate = (dateString) => {
 
   const onboardingSteps = [
     {
-      title: 'Welcome to Gmail Cleanup AI! 🎉',
+      title: 'Welcome to Zentrox! 🎉',
       content: 'Let\'s take a quick tour to help you get started. This tool uses advanced AI to help you organize your inbox intelligently.',
       icon: <Sparkles className="w-12 h-12 text-indigo-600" />,
       highlight: null
@@ -875,9 +904,20 @@ const loadFollowUps = async () => {
     setFollowUpsLoading(false);
   }
 };
+
+useEffect(() => {
+  localStorage.setItem('cleanupReport', JSON.stringify(reportData));
+}, [reportData]);
+
+
+// ✅ DAGDAG - Save preferences to localStorage
+useEffect(() => {
+  localStorage.setItem('userPreferences', JSON.stringify(userPreferences));
+}, [userPreferences]);
 // ✅ NEW: Check for due follow-ups every 5 minutes
 useEffect(() => {
   if (!isAuthenticated) return;
+
   
   // Check immediately on load
   checkDueFollowUps();
@@ -1183,7 +1223,10 @@ if (!isAuthenticated) {
   currentView={currentView}
   setCurrentView={setCurrentView}
   onOpenLabels={() => setIsLabelModalOpen(true)}
-  onOpenFollowUps={() => setIsFollowUpModalOpen(true)}
+  onOpenAIComposer={handleOpenAIComposer}
+  onOpenFollowUps={() => {
+  setIsFollowUpModalOpen(true);
+}}
   badges={{
     unread: emails.filter(e => !e.opened).length,
     drafts: 0,
@@ -1270,7 +1313,7 @@ if (!isAuthenticated) {
                 <Mail className="w-6 h-6 text-white" />
               </div>
               <div>
-                <h1 className="text-xl font-bold text-gray-800">Gmail Cleanup AI</h1>
+                <h1 className="text-xl font-bold text-gray-800">Zentrox</h1>
                 <p className="text-xs text-gray-500">{user?.email || 'user@gmail.com'} • Learning Active ✨</p>
               </div>
             </div>
@@ -1466,244 +1509,8 @@ if (!isAuthenticated) {
           </div>
         )}
 
-        
-        {/* Dashboard View */}
-{currentView === 'dashboard' && (
-  <div className="space-y-6 animate-in fade-in duration-300">
 
-
-{/* ✅ ADD THIS - Trial Expired Banner */}
-{user?.trialUsed && new Date() > new Date(user?.trialEndDate) && user?.subscriptionTier === 'free' && (
-  <div className="bg-gradient-to-r from-yellow-50 to-orange-50 border-l-4 border-yellow-500 rounded-lg p-5 mb-6 shadow-lg">
-    <div className="flex items-center justify-between">
-      <div className="flex items-center space-x-3">
-        <div className="bg-yellow-500 p-2 rounded-lg">
-          <span className="text-2xl">⏰</span>
-        </div>
-        <div>
-          <h3 className="font-bold text-gray-800 text-lg mb-1">
-            Your 7-Day Trial Has Ended
-          </h3>
-          <p className="text-sm text-gray-600">
-            Upgrade to Premium to continue enjoying unlimited AI cleanups and advanced features!
-          </p>
-        </div>
-      </div>
-      <button
-        onClick={() => setCurrentView('subscription')}
-        className="bg-yellow-500 hover:bg-yellow-600 text-white px-6 py-3 rounded-lg font-bold text-sm transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105 whitespace-nowrap"
-      >
-        Upgrade Now
-      </button>
-    </div>
-  </div>
-)}
-{/* ✅ Cleanup Quota Banner - Enhanced */}
-{user?.subscriptionTier === 'free' && !hasPremiumAccess() && (
-  <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border-l-4 border-indigo-500 rounded-lg p-5 mb-6 shadow-lg">
-    <div className="flex items-start justify-between">
-      <div className="flex-1">
-        <div className="flex items-center gap-3 mb-2">
-          <span className="text-3xl">🎯</span>
-          <div>
-            <h3 className="font-bold text-gray-800 text-lg">
-              AI Cleanup Quota
-            </h3>
-            <div className="flex items-center gap-2 mt-1">
-              <div className="flex gap-1">
-                {[...Array(3)].map((_, i) => (
-                  <div
-                    key={i}
-                    className={`w-3 h-3 rounded-full ${
-                      i < (user?.freeCleanupCount || 0)
-                        ? 'bg-green-500'
-                        : 'bg-gray-300'
-                    }`}
-                  />
-                ))}
-              </div>
-              <span className="text-sm font-semibold text-gray-700">
-                {user?.freeCleanupCount || 0}/3 remaining
-              </span>
-            </div>
-          </div>
-        </div>
-        <p className="text-sm text-gray-600 ml-12">
-          {(user?.freeCleanupCount || 0) > 0 
-            ? `You have ${user?.freeCleanupCount || 0} cleanup${(user?.freeCleanupCount || 0) > 1 ? 's' : ''} remaining this month`
-            : '⚠️ You\'ve used all free cleanups this month'}
-        </p>
-        {(user?.freeCleanupCount || 0) === 0 && (
-          <p className="text-sm text-indigo-600 font-semibold mt-2 ml-12">
-            💡 Upgrade to Premium for unlimited cleanups at ₱299/month!
-          </p>
-        )}
-      </div>
-      {(user?.freeCleanupCount || 0) === 0 && (
-        <button
-          onClick={() => setCurrentView('subscription')}
-          className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white px-6 py-3 rounded-lg font-bold text-sm transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105 whitespace-nowrap ml-4"
-        >
-          Upgrade Now
-        </button>
-      )}
-    </div>
-  </div>
-)}
-  {/* ✅ ADD THIS - Active Trial Card */}
-    {user?.trialEndDate && new Date() < new Date(user.trialEndDate) && (
-      <div className="bg-gradient-to-r from-indigo-50 to-purple-50 border-2 border-indigo-300 rounded-xl p-6 shadow-lg">
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center space-x-3">
-            <div className="bg-gradient-to-br from-indigo-500 to-purple-600 p-3 rounded-xl shadow-lg">
-              <span className="text-3xl">🎉</span>
-            </div>
-            <div>
-              <h3 className="font-bold text-gray-800 text-lg">
-                Free Trial Active
-              </h3>
-              <p className="text-sm text-gray-600">
-                <span className="font-semibold text-indigo-600">
-                  {Math.ceil((new Date(user.trialEndDate) - new Date()) / (1000 * 60 * 60 * 24))} days
-                </span> remaining until {new Date(user.trialEndDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={() => setCurrentView('subscription')}
-            className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white px-6 py-3 rounded-lg font-bold transition-all shadow-lg hover:shadow-xl transform hover:scale-105"
-          >
-            Upgrade Early
-          </button>
-        </div>
-        
-        {/* Progress Bar */}
-        <div>
-          <div className="flex items-center justify-between text-xs text-gray-600 mb-1">
-            <span>Day {7 - Math.ceil((new Date(user.trialEndDate) - new Date()) / (1000 * 60 * 60 * 24)) + 1} of 7</span>
-            <span>{Math.round(((7 - Math.ceil((new Date(user.trialEndDate) - new Date()) / (1000 * 60 * 60 * 24))) / 7) * 100)}% used</span>
-          </div>
-          <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
-            <div 
-              className="bg-gradient-to-r from-indigo-500 to-purple-600 h-3 rounded-full transition-all duration-500 shadow-inner"
-              style={{ 
-                width: `${((7 - Math.ceil((new Date(user.trialEndDate) - new Date()) / (1000 * 60 * 60 * 24))) / 7) * 100}%` 
-              }}
-            />
-          </div>
-        </div>
-      </div>
-    )}
-  
-
-           
-        
-<div className="max-h-[calc(100vh-200px)] overflow-y-auto scroll-smooth">
-  <ActionableDashboard 
-    emails={emails}
-    stats={stats}
-    healthScore={healthScore}
-    onNavigate={(view) => setCurrentView(view)} 
-    onCategoryClick={(category) => {
-      console.log('📂 Category clicked:', category);
-      console.log('📊 Stats:', stats);
-      console.log('📧 Emails:', emails.length);
-      setCurrentView('inbox');
-    }}
-    onBulkArchive={(emailIds) => {
-      console.log('📦 Bulk Archive called with:', emailIds);
-      handleArchive(emailIds);
-    }}
-    onBulkDelete={(emailIds) => {
-      console.log('🗑️ Bulk Delete called with:', emailIds);
-      handleDelete(emailIds);
-    }}
-    // ✅ FIXED CODE:
-onBulkUnsubscribe={async (emailIds) => {
-  console.log('✉️ Bulk Unsubscribe called with:', emailIds);
-  
-  if (!emailIds || emailIds.length === 0) {
-    console.log('⚠️ No emails to unsubscribe');
-    return;
-  }
-  
-  // Confirm action
-  if (!window.confirm(`Unsubscribe from ${emailIds.length} senders and archive their emails?`)) {
-    console.log('❌ User cancelled unsubscribe');
-    return;
-  }
-  
-  setIsLoading(true);
-  setProcessingAction(`Unsubscribing from ${emailIds.length} senders...`);
-  
-  try {
-    console.log('🔄 Processing unsubscribe...');
     
-    // Option 1: If you have an unsubscribe endpoint
-    // const response = await fetch('/api/email/unsubscribe', {
-    //   method: 'POST',
-    //   headers: { 'Content-Type': 'application/json' },
-    //   credentials: 'include',
-    //   body: JSON.stringify({ emailIds })
-    // });
-    // const data = await response.json();
-    
-    // Option 2: For now, archive them (temporary solution)
-    const response = await fetch(`${process.env.REACT_APP_API_URL}/api/email/archive`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'include',
-      body: JSON.stringify({ emailIds })
-    });
-    
-    const data = await response.json();
-    console.log('✅ Unsubscribe response:', data);
-    
-    if (data.success) {
-      // Remove from frontend
-      setEmails(prev => prev.filter(e => !emailIds.includes(e.id)));
-      
-      // Update report
-      setReportData(prev => ({ 
-        ...prev, 
-        unsubscribed: prev.unsubscribed + emailIds.length 
-      }));
-      
-      // Show success message
-      alert(`✅ Successfully unsubscribed from ${emailIds.length} senders!`);
-      
-      // Reload emails to update stats
-      await loadRealEmails();
-    } else {
-      throw new Error(data.message || 'Unsubscribe failed');
-    }
-    
-  } catch (error) {
-    console.error('❌ Unsubscribe failed:', error);
-    alert('❌ Failed to unsubscribe: ' + error.message);
-  } finally {
-    setIsLoading(false);
-    setProcessingAction('');
-  }
-}}
-    onOpenLabels={() => {
-      console.log('📁 Opening Labels Manager');
-      setIsLabelModalOpen(true);
-    }}
-    onOpenFollowUps={() => {
-      console.log('📅 Opening Follow-ups Manager');
-      setIsFollowUpModalOpen(true);
-    }}
-  />
-</div>
-
-</div>
-
-
-
-
-        )}
-
 
         {/* Suggestions View */}
 {/* Inbox View */}
@@ -1773,15 +1580,21 @@ onBulkUnsubscribe={async (emailIds) => {
 {/* Auto Planner View */}
 {currentView === 'auto-planner' && (
   <div className="animate-in fade-in duration-300">
-    {!isAuthenticated ? (
-      <div className="bg-white rounded-xl shadow-lg p-12 text-center">
-        <h2 className="text-2xl font-bold text-gray-800 mb-4">Please log in to use Auto Planner</h2>
-        <button
-          onClick={handleLogin}
-          className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-6 py-3 rounded-xl font-bold"
-        >
-          Login with Google
-        </button>
+    {!hasPremiumAccess() ? (
+      <div className="bg-white rounded-xl shadow-lg border border-gray-200 p-12 text-center">
+        <div className="max-w-md mx-auto">
+          <div className="bg-gradient-to-br from-indigo-500 to-purple-600 p-4 rounded-full w-20 h-20 mx-auto mb-6 flex items-center justify-center">
+            <Calendar className="w-10 h-10 text-white" />
+          </div>
+          <h2 className="text-2xl font-bold text-gray-800 mb-3">Auto Planner Locked 🔒</h2>
+          <p className="text-gray-600 mb-6">Upgrade to Pro to unlock smart email scheduling.</p>
+          <button
+            onClick={() => setCurrentView('subscription')}
+            className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-8 py-3 rounded-xl font-bold"
+          >
+            Upgrade to Pro — ₱399/month
+          </button>
+        </div>
       </div>
     ) : (
       <AutoPlanner />
@@ -1794,10 +1607,28 @@ onBulkUnsubscribe={async (emailIds) => {
   </div>
 )}
 
+{currentView === 'ai-assistant' && (
+  <div className="animate-in fade-in duration-300">
+    <AIAssistant
+      user={user}
+      emails={emails}
+      onArchive={handleArchive}
+      onDelete={handleDelete}
+      isLoadingEmails={isLoadingEmails}
+    />
+  </div>
+)}
+
+{currentView === 'assistant' && (
+  <div className="animate-in fade-in duration-300">
+    <InboxDetoxAssistant user={user} emails={emails} />
+  </div>
+)}
+
 {/* ✅ NEW: Smart Cleanup View - PREMIUM */}
 {currentView === 'smart-cleanup' && (
   <div className="animate-in fade-in duration-300">
-    {(user?.trialUsed && user?.trialEndDate && new Date() > new Date(user.trialEndDate) && user?.subscriptionTier !== 'premium' && user?.subscriptionTier !== 'pro') ? (
+    {!hasPremiumAccess() ? (
       // Show upgrade prompt for free users with no cleanups left
       <div className="bg-white rounded-xl shadow-lg border border-gray-200 p-12 text-center">
         <div className="max-w-md mx-auto">
@@ -1826,7 +1657,7 @@ onBulkUnsubscribe={async (emailIds) => {
             onClick={() => setCurrentView('subscription')}
             className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white px-8 py-3 rounded-xl font-bold transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105"
           >
-            Upgrade to Premium - ₱299/month
+            Upgrade to Premium - ₱399/month
           </button>
         </div>
       </div>
@@ -1859,7 +1690,7 @@ onBulkUnsubscribe={async (emailIds) => {
 {/* AI Insights View */}
         {currentView === 'insights' && (
   <div className="animate-in fade-in duration-300">
-    {(user?.trialUsed && user?.trialEndDate && new Date() > new Date(user.trialEndDate) && user?.subscriptionTier !== 'premium' && user?.subscriptionTier !== 'pro') ? (
+    {!hasPremiumAccess() ? (
       <div className="bg-white rounded-xl shadow-lg border border-gray-200 p-12 text-center">
         <div className="max-w-md mx-auto">
           <div className="bg-gradient-to-br from-indigo-500 to-purple-600 p-4 rounded-full w-20 h-20 mx-auto mb-6 flex items-center justify-center">
@@ -1887,7 +1718,7 @@ onBulkUnsubscribe={async (emailIds) => {
             onClick={() => setCurrentView('subscription')}
             className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white px-8 py-3 rounded-xl font-bold transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105"
           >
-            Upgrade to Premium - ₱299/month
+            Upgrade to Premium - ₱399/month
           </button>
         </div>
       </div>
@@ -1899,27 +1730,94 @@ onBulkUnsubscribe={async (emailIds) => {
 
        {/* Settings View - Original AI Configuration */}
         {currentView === 'settings' && (
-          <div className="space-y-6 animate-in fade-in duration-300">
-            <div className="bg-white rounded-xl shadow-lg border p-6">
-              <h2 className="font-semibold text-lg mb-4 flex items-center space-x-2">
-                <Shield className="w-5 h-5 text-green-600" />
-                <span>AI Configuration</span>
-              </h2>
-              <div className="space-y-4">
-                <div className="p-4 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl border border-blue-200">
-                  <h3 className="font-medium flex items-center space-x-2">
-                    <span>Protected Senders</span>
-                  </h3>
-                  <p className="text-sm text-gray-600 mt-2">{userPreferences.neverArchive.join(', ')}</p>
-                </div>
-                <div className="p-4 bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl border border-purple-200">
-                  <h3 className="font-medium flex items-center space-x-2">
-                    <span>Important Keywords</span>
-                  </h3>
-                  <p className="text-sm text-gray-600 mt-2">{userPreferences.importantKeywords.join(', ')}</p>
-                </div>
-              </div>
-            </div>
+  <div className="space-y-6 animate-in fade-in duration-300">
+    <div className="bg-white rounded-xl shadow-lg border p-6">
+      <h2 className="font-semibold text-lg mb-4 flex items-center space-x-2">
+        <Shield className="w-5 h-5 text-green-600" />
+        <span>AI Configuration</span>
+      </h2>
+      <div className="space-y-4">
+
+        {/* Protected Senders */}
+        <div className="p-4 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl border border-blue-200">
+          <h3 className="font-medium mb-3">Protected Senders</h3>
+          <div className="flex flex-wrap gap-2 mb-3">
+            {userPreferences.neverArchive.map((sender, idx) => (
+              <span key={idx} className="flex items-center gap-1 bg-white text-blue-700 text-sm px-3 py-1 rounded-full border border-blue-200 shadow-sm">
+                {sender}
+                <button onClick={() => setUserPreferences(prev => ({ ...prev, neverArchive: prev.neverArchive.filter((_, i) => i !== idx) }))} className="text-red-400 hover:text-red-600 ml-1">✕</button>
+              </span>
+            ))}
+          </div>
+          <div className="flex gap-2">
+            <input
+              id="newSender"
+              type="text"
+              placeholder="Add email (e.g. boss@company.com)"
+              className="flex-1 border border-blue-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300"
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && e.target.value.trim()) {
+                  setUserPreferences(prev => ({ ...prev, neverArchive: [...prev.neverArchive, e.target.value.trim()] }));
+                  e.target.value = '';
+                }
+              }}
+            />
+            <button
+              onClick={() => {
+                const input = document.getElementById('newSender');
+                if (input.value.trim()) {
+                  setUserPreferences(prev => ({ ...prev, neverArchive: [...prev.neverArchive, input.value.trim()] }));
+                  input.value = '';
+                }
+              }}
+              className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700 transition-all"
+            >
+              Add
+            </button>
+          </div>
+        </div>
+
+        {/* Important Keywords */}
+        <div className="p-4 bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl border border-purple-200">
+          <h3 className="font-medium mb-3">Important Keywords</h3>
+          <div className="flex flex-wrap gap-2 mb-3">
+            {userPreferences.importantKeywords.map((keyword, idx) => (
+              <span key={idx} className="flex items-center gap-1 bg-white text-purple-700 text-sm px-3 py-1 rounded-full border border-purple-200 shadow-sm">
+                {keyword}
+                <button onClick={() => setUserPreferences(prev => ({ ...prev, importantKeywords: prev.importantKeywords.filter((_, i) => i !== idx) }))} className="text-red-400 hover:text-red-600 ml-1">✕</button>
+              </span>
+            ))}
+          </div>
+          <div className="flex gap-2">
+            <input
+              id="newKeyword"
+              type="text"
+              placeholder="Add keyword (e.g. urgent)"
+              className="flex-1 border border-purple-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-300"
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && e.target.value.trim()) {
+                  setUserPreferences(prev => ({ ...prev, importantKeywords: [...prev.importantKeywords, e.target.value.trim()] }));
+                  e.target.value = '';
+                }
+              }}
+            />
+            <button
+              onClick={() => {
+                const input = document.getElementById('newKeyword');
+                if (input.value.trim()) {
+                  setUserPreferences(prev => ({ ...prev, importantKeywords: [...prev.importantKeywords, input.value.trim()] }));
+                  input.value = '';
+                }
+              }}
+              className="px-4 py-2 bg-purple-600 text-white rounded-lg text-sm hover:bg-purple-700 transition-all"
+            >
+              Add
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
 
             <div className="bg-white rounded-xl shadow-lg border p-6">
               <h2 className="font-semibold text-lg mb-4 flex items-center space-x-2">
@@ -1980,10 +1878,27 @@ onBulkUnsubscribe={async (emailIds) => {
 {/* ✅ NEW: Smart Broadcast View */}
 {currentView === 'smart-broadcast' && (
   <div className="animate-in fade-in duration-300">
-    <SmartBroadcast />
+    {!hasPremiumAccess() ? (
+      <div className="bg-white rounded-xl shadow-lg border border-gray-200 p-12 text-center">
+        <div className="max-w-md mx-auto">
+          <div className="bg-gradient-to-br from-purple-500 to-pink-600 p-4 rounded-full w-20 h-20 mx-auto mb-6 flex items-center justify-center">
+            <Zap className="w-10 h-10 text-white" />
+          </div>
+          <h2 className="text-2xl font-bold text-gray-800 mb-3">Smart Broadcast Locked 🔒</h2>
+          <p className="text-gray-600 mb-6">Upgrade to Pro to send AI-powered broadcast emails.</p>
+          <button
+            onClick={() => setCurrentView('subscription')}
+            className="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-8 py-3 rounded-xl font-bold"
+          >
+            Upgrade to Pro — ₱399/month
+          </button>
+        </div>
+      </div>
+    ) : (
+      <SmartBroadcast />
+    )}
   </div>
 )}
-
 {/* Activity Log View */}
 {currentView === 'activity-log' && (
   <div className="animate-in fade-in duration-300">
@@ -2014,6 +1929,14 @@ onBulkUnsubscribe={async (emailIds) => {
 )}
  
       {/* ✅ AI Email Composer Upgrade Gate */}
+{/* ✅ AI Email Composer Modal */}
+{isAIComposerOpen && (
+  <AIEmailComposer
+    isOpen={isAIComposerOpen}
+    onClose={() => setIsAIComposerOpen(false)}
+    user={user}
+  />
+)}
 {showAIComposerGate && (
   <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4 animate-in fade-in duration-200">
     <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 animate-in slide-in-from-bottom duration-300">
@@ -2130,5 +2053,6 @@ const App = () => {
     </ThemeProvider>
   );
 };
+
 
 export default App;

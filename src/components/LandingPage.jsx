@@ -1,5 +1,5 @@
 import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Mail, Sparkles, DollarSign, Users, Star, Award,
   Zap, Shield, Clock, CheckCircle, X, ChevronDown,
@@ -9,7 +9,25 @@ import {
 
 export default function LandingPage({ onLogin }) {
   const [spotsLeft] = useState(847);
-  const [timeLeft, setTimeLeft] = useState({ hours: 23, minutes: 47, seconds: 32 });
+
+const EARLY_BIRD_HOURS = 24;
+function getOrCreateDeadline() {
+  const stored = localStorage.getItem('zentrox_early_bird_deadline');
+  if (stored) return Number(stored);
+  const deadline = Date.now() + EARLY_BIRD_HOURS * 60 * 60 * 1000;
+  localStorage.setItem('zentrox_early_bird_deadline', deadline);
+  return deadline;
+}
+function calcTimeLeft(dl) {
+  const diff = Math.max(0, dl - Date.now());
+  return {
+    hours:   Math.floor(diff / 3_600_000),
+    minutes: Math.floor((diff % 3_600_000) / 60_000),
+    seconds: Math.floor((diff % 60_000) / 1_000),
+  };
+}
+const deadline = useRef(getOrCreateDeadline());
+const [timeLeft, setTimeLeft] = useState(() => calcTimeLeft(deadline.current));
   const [showFAQ, setShowFAQ] = useState(null);
   const [billingCycle, setBillingCycle] = useState('monthly');
   const { scrollY } = useScroll();
@@ -17,12 +35,11 @@ export default function LandingPage({ onLogin }) {
 
   useEffect(() => {
     const timer = setInterval(() => {
-      setTimeLeft(prev => {
-        if (prev.seconds > 0) return { ...prev, seconds: prev.seconds - 1 };
-        if (prev.minutes > 0) return { hours: prev.hours, minutes: prev.minutes - 1, seconds: 59 };
-        if (prev.hours > 0) return { hours: prev.hours - 1, minutes: 59, seconds: 59 };
-        return prev;
-      });
+      const tl = calcTimeLeft(deadline.current);
+      setTimeLeft(tl);
+      if (tl.hours === 0 && tl.minutes === 0 && tl.seconds === 0) {
+        clearInterval(timer);
+      }
     }, 1000);
     return () => clearInterval(timer);
   }, []);
@@ -38,7 +55,7 @@ export default function LandingPage({ onLogin }) {
   const faqs = [
     { q: "Is my Gmail data secure?", a: "Yes. We use AES-256 encryption and never read or store your email content. Only metadata is processed to identify cleanup candidates." },
     { q: "How does the AI decide what to delete?", a: "Our AI analyzes patterns: newsletters you never open, promotional emails, duplicates, and old notifications. You always approve before anything is deleted." },
-    { q: "What payment methods do you accept?", a: "We accept PayMongo (GCash, PayMaya, credit/debit cards), Stripe (international cards), and PayPal." },
+    { q: "What payment methods do you accept?", a: "We use Lemon Squeezy as our payment processor, which accepts all major credit/debit cards (Visa, Mastercard, AmEx), PayPal, and other local payment methods." },
     { q: "Can I undo deletions?", a: "Yes. All emails go to Gmail's Trash for 30 days. Plus, we create a backup list of everything cleaned so you can restore anytime." },
     { q: "What's the difference between Free and Pro?", a: "Free: 100 emails/month, 3 AI cleanups/month, basic features. Pro: Unlimited processing, unlimited cleanups, advanced AI, auto-scheduling, analytics, and earn ₱20 per referral." }
   ];
@@ -146,7 +163,7 @@ export default function LandingPage({ onLogin }) {
             <div style={{ width: 32, height: 32, borderRadius: 8, background: '#111827', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <Mail size={16} color="white" />
             </div>
-            <span style={{ fontWeight: 700, fontSize: 16, letterSpacing: '-0.3px' }}>InboxDetox</span>
+            <span style={{ fontWeight: 700, fontSize: 16, letterSpacing: '-0.3px' }}>Zentrox</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <span style={{ fontSize: 13, color: '#6b7280', fontWeight: 500 }}>
@@ -167,10 +184,32 @@ export default function LandingPage({ onLogin }) {
       <section style={{ maxWidth: 1100, margin: '0 auto', padding: '96px 24px 80px', textAlign: 'center' }}>
         <motion.div initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.1 } } }}>
           <motion.div variants={fadeUp} style={{ marginBottom: 24 }}>
-            <span className="pill-badge">
-              <Sparkles size={13} />
-              Trusted by 18,230+ users · 30% off today
-            </span>
+            <span className="pill-badge" style={{ gap: 10 }}>
+  <div style={{ display: 'flex', alignItems: 'center' }}>
+    {[
+      'https://i.pravatar.cc/32?img=1',
+      'https://i.pravatar.cc/32?img=2',
+      'https://i.pravatar.cc/32?img=3',
+      'https://i.pravatar.cc/32?img=4',
+      'https://i.pravatar.cc/32?img=5',
+    ].map((src, i) => (
+      <img
+        key={i}
+        src={src}
+        alt="user"
+        style={{
+          width: 22,
+          height: 22,
+          borderRadius: '50%',
+          border: '2px solid white',
+          marginLeft: i === 0 ? 0 : -7,
+          objectFit: 'cover',
+        }}
+      />
+    ))}
+  </div>
+  Trusted by 18,230+ users · 20% off today
+</span>
           </motion.div>
 
           <motion.h1
@@ -195,9 +234,10 @@ export default function LandingPage({ onLogin }) {
               Clean My Inbox Free
               <ArrowRight size={16} />
             </button>
-            <button className="btn-outline" style={{ fontSize: 16, padding: '16px 36px' }}>
-              See how it works
-            </button>
+            <button className="btn-outline" style={{ fontSize: 16, padding: '16px 36px' }}
+  onClick={() => document.getElementById('how-it-works').scrollIntoView({ behavior: 'smooth' })}>
+  See how it works
+</button>
           </motion.div>
 
           <motion.div variants={fadeUp} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 24, flexWrap: 'wrap', fontSize: 13, color: '#94a3b8', fontWeight: 500 }}>
@@ -359,9 +399,9 @@ export default function LandingPage({ onLogin }) {
       <div className="divider" />
 
       {/* HOW IT WORKS */}
-      <section style={{ maxWidth: 1100, margin: '0 auto', padding: '80px 24px' }}>
-        <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} style={{ marginBottom: 56, textAlign: 'center' }}>
-          <span className="tag tag-purple" style={{ marginBottom: 16, display: 'inline-block' }}>How It Works</span>
+      <section id="how-it-works" style={{ maxWidth: 1100, margin: '0 auto', padding: '80px 24px' }}>
+  <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} style={{ marginBottom: 56, textAlign: 'center' }}>
+    <span className="tag tag-purple" style={{ marginBottom: 16, display: 'inline-block' }}>How It Works</span>
           <h2 className="serif" style={{ fontSize: 48, fontWeight: 400, lineHeight: 1.1, letterSpacing: '-1.5px', color: '#0f172a' }}>
             Three steps to inbox zero
           </h2>
@@ -504,7 +544,7 @@ export default function LandingPage({ onLogin }) {
         <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}
           style={{ textAlign: 'center', marginTop: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 24, flexWrap: 'wrap' }}>
           <p style={{ fontSize: 13, color: '#94a3b8' }}>Accepted payment methods:</p>
-          {["PayMongo", "Stripe", "PayPal"].map((method, i) => (
+          {["Lemon Squeezy", "Visa / Mastercard", "PayPal"].map((method, i) => (
             <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: '#64748b', fontWeight: 600 }}>
               <CreditCard size={14} color="#94a3b8" />{method}
             </div>
@@ -670,7 +710,7 @@ export default function LandingPage({ onLogin }) {
       <div style={{ width: 28, height: 28, borderRadius: 7, background: '#111827', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <Mail size={14} color="white" />
       </div>
-      <span style={{ fontWeight: 700, fontSize: 15, color: '#0f172a' }}>InboxDetox</span>
+      <span style={{ fontWeight: 700, fontSize: 15, color: '#0f172a' }}>Zentrox</span>
     </div>
 
     <div style={{ display: 'flex', gap: 24 }}>
@@ -695,7 +735,7 @@ export default function LandingPage({ onLogin }) {
     </div>
 
     <p style={{ fontSize: 13, color: '#cbd5e1' }}>
-      © 2026 InboxDetox. All rights reserved.
+      © 2026 Zentrox. All rights reserved.
     </p>
 
   </div>
